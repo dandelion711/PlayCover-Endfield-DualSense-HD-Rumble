@@ -52,6 +52,10 @@ struct AppSettingsData: Codable {
     var resizableAspectRatioHeight = 0
     var blockSleepSpamming = false
     var ignoreUnityKeyboardInitializationError = false
+    var hapticsEnabled = true
+    var hapticsIntensity: Float = 1.0
+    var hapticsMinPulseMs = 35
+    var hapticsCoreHapticsProxy = false
 
     init() {}
 
@@ -95,6 +99,10 @@ struct AppSettingsData: Codable {
         blockSleepSpamming = try container.decodeIfPresent(Bool.self, forKey: .blockSleepSpamming) ?? false
         ignoreUnityKeyboardInitializationError = try container.decodeIfPresent(
             Bool.self, forKey: .ignoreUnityKeyboardInitializationError) ?? false
+        hapticsEnabled = try container.decodeIfPresent(Bool.self, forKey: .hapticsEnabled) ?? true
+        hapticsIntensity = try container.decodeIfPresent(Float.self, forKey: .hapticsIntensity) ?? 1.0
+        hapticsMinPulseMs = try container.decodeIfPresent(Int.self, forKey: .hapticsMinPulseMs) ?? 35
+        hapticsCoreHapticsProxy = try container.decodeIfPresent(Bool.self, forKey: .hapticsCoreHapticsProxy) ?? false
     }
 }
 

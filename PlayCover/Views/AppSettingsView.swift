@@ -180,10 +180,54 @@ struct KeymappingView: View {
                         .frame(width: 250)
                         .disabled(!settings.settings.keymapping)
                 }
+                Divider()
+                    .padding(.vertical, 4)
+                HStack {
+                    Toggle("settings.toggle.haptics", isOn: $settings.settings.hapticsEnabled)
+                        .help("settings.toggle.haptics.help")
+                    Spacer()
+                }
+                HStack {
+                    Text(String(
+                        format: NSLocalizedString("settings.slider.hapticsIntensity", comment: ""),
+                        settings.settings.hapticsIntensity * 100))
+                    Spacer()
+                    Slider(
+                        value: $settings.settings.hapticsIntensity,
+                        in: 0.0...1.5,
+                        step: 0.05,
+                        label: { EmptyView() }
+                    )
+                        .frame(width: 250)
+                        .disabled(!settings.settings.hapticsEnabled)
+                }
+                HStack {
+                    Text(String(
+                        format: NSLocalizedString("settings.slider.hapticsMinPulseMs", comment: ""),
+                        settings.settings.hapticsMinPulseMs))
+                    Spacer()
+                    Slider(value: minPulseDurationBinding, in: 0...100, step: 5, label: { EmptyView() })
+                        .frame(width: 250)
+                        .disabled(!settings.settings.hapticsEnabled)
+                        .help("settings.slider.hapticsMinPulseMs.help")
+                }
+                HStack {
+                    Toggle("settings.toggle.hapticsCoreHapticsProxy", isOn: $settings.settings.hapticsCoreHapticsProxy)
+                        .disabled(!settings.settings.hapticsEnabled)
+                        .help("settings.toggle.hapticsCoreHapticsProxy.help")
+                    Spacer()
+                }
                 Spacer()
             }
             .padding()
         }
+    }
+
+    private var minPulseDurationBinding: Binding<Double> {
+        Binding(
+            get: { Double(settings.settings.hapticsMinPulseMs) },
+            set: { settings.settings.hapticsMinPulseMs = Int($0.rounded()) }
+        )
     }
 }
 

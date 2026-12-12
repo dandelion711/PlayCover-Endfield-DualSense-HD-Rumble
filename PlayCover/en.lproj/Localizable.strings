@@ -167,6 +167,13 @@
 "settings.toggle.enableScrollWheel.help" = "Enable scroll wheel in keymapping";
 "settings.toggle.disableBuiltinMouse" = "Disable Built-in Mouse Support";
 "settings.toggle.disableBuiltinMouse.help" = "Disable the app’s built-in mouse support to avoid click conflicts.";
+"settings.toggle.haptics" = "Forward Haptics to Controller";
+"settings.toggle.haptics.help" = "Route iOS haptic feedback and vibration calls to a connected controller.";
+"settings.slider.hapticsIntensity" = "Rumble intensity: %.0f%%";
+"settings.slider.hapticsMinPulseMs" = "Minimum pulse duration: %d ms";
+"settings.slider.hapticsMinPulseMs.help" = "Minimum duration floor for controller motors with slower spin-up.";
+"settings.toggle.hapticsCoreHapticsProxy" = "Proxy CoreHaptics to Controller";
+"settings.toggle.hapticsCoreHapticsProxy.help" = "Emulate iOS CoreHaptics (CHHapticEngine) and forward haptic patterns to the connected controller when it does not already use controller haptics directly.";
 
 "settings.tab.graphics" = "Graphics";
 "settings.picker.iosDevice" = "iOS device:";
