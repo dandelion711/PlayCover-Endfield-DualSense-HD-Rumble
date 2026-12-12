@@ -13,6 +13,8 @@ import SwiftUI
 final class UpdaterViewModel: ObservableObject {
     private let updaterController: SPUStandardUpdaterController
 
+    static let isCustomBuild = Bundle.main.url(forResource: "DualSenseSession", withExtension: "zsh") != nil
+
     @Published var canCheckForUpdates = false
 
     var automaticallyCheckForUpdates: Bool {
@@ -28,10 +30,11 @@ final class UpdaterViewModel: ObservableObject {
         // If you want to start the updater manually, pass false to startingUpdater and call .startUpdater() later
         // This is where you can also pass an updater delegate if you need one
         updaterController = SPUStandardUpdaterController(
-            startingUpdater: true,
+            startingUpdater: !Self.isCustomBuild,
             updaterDelegate: nil,
             userDriverDelegate: nil)
 
+        guard !Self.isCustomBuild else { return }
         updaterController.updater.publisher(for: \.canCheckForUpdates)
             .assign(to: &$canCheckForUpdates)
 
@@ -41,6 +44,7 @@ final class UpdaterViewModel: ObservableObject {
     }
 
     func checkForUpdates() {
+        guard !Self.isCustomBuild else { return }
         updaterController.checkForUpdates(nil)
     }
 }

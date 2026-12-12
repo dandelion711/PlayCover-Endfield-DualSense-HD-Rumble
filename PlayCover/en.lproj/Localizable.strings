@@ -358,3 +358,4 @@
 "alert.version.title" = "New Version Available";
 "alert.version.text" = "A new version for %@ is available. Do you want to download it?";
 
+"preferences.dualsense.manualUpdates" = "PlayCover DualSense updates are manual. Installing a standard PlayCover release replaces the custom PlayTools framework. Game updates remain available.";
