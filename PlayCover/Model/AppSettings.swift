@@ -57,6 +57,28 @@ struct AppSettingsData: Codable {
     var hapticsMinPulseMs = 35
     var hapticsCoreHapticsProxy = false
 
+    static let endfieldID = "com.gryphline.endfield.ios"
+    static let endfieldVersion = "1.7.2"
+    var hapticsEndfieldMotion = false
+    var hapticsEndfieldPCM = false
+    var hapticsEndfieldPunch = false
+    var hapticsEndfieldProbe = false
+
+    var waveformEnabled: Bool {
+        get { hapticsCoreHapticsProxy && hapticsEndfieldMotion && hapticsEndfieldPCM }
+        set {
+            if newValue { hapticsCoreHapticsProxy = true }
+            hapticsEndfieldMotion = newValue
+            hapticsEndfieldPCM = newValue
+            hapticsEndfieldProbe = false
+            hapticsEndfieldPunch = false
+        }
+    }
+
+    func shouldStartWriter(for identifier: String, version: String) -> Bool {
+        identifier == Self.endfieldID && version == Self.endfieldVersion && hapticsEnabled && waveformEnabled
+    }
+
     init() {}
 
     // handle old 2.x settings where PlayChain did not exist yet
@@ -103,6 +125,10 @@ struct AppSettingsData: Codable {
         hapticsIntensity = try container.decodeIfPresent(Float.self, forKey: .hapticsIntensity) ?? 1.0
         hapticsMinPulseMs = try container.decodeIfPresent(Int.self, forKey: .hapticsMinPulseMs) ?? 35
         hapticsCoreHapticsProxy = try container.decodeIfPresent(Bool.self, forKey: .hapticsCoreHapticsProxy) ?? false
+        hapticsEndfieldMotion = try container.decodeIfPresent(Bool.self, forKey: .hapticsEndfieldMotion) ?? false
+        hapticsEndfieldPCM = try container.decodeIfPresent(Bool.self, forKey: .hapticsEndfieldPCM) ?? false
+        hapticsEndfieldPunch = try container.decodeIfPresent(Bool.self, forKey: .hapticsEndfieldPunch) ?? false
+        hapticsEndfieldProbe = try container.decodeIfPresent(Bool.self, forKey: .hapticsEndfieldProbe) ?? false
     }
 }
 

@@ -81,6 +81,9 @@ struct AppSettingsView: View {
                         Text("settings.tab.km")
                     }
                     .disabled(!(hasPlayTools ?? true))
+                ControllerHapticsView(settings: $viewModel.settings)
+                    .tabItem { Text("settings.tab.haptics") }
+                    .disabled(!(hasPlayTools ?? true))
                 GraphicsView(settings: $viewModel.settings)
                     .tabItem {
                         Text("settings.tab.graphics")
@@ -180,8 +183,19 @@ struct KeymappingView: View {
                         .frame(width: 250)
                         .disabled(!settings.settings.keymapping)
                 }
-                Divider()
-                    .padding(.vertical, 4)
+                Spacer()
+            }
+            .padding()
+        }
+    }
+}
+
+private struct ControllerHapticsView: View {
+    @Binding var settings: AppSettings
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Toggle("settings.toggle.haptics", isOn: $settings.settings.hapticsEnabled)
                         .help("settings.toggle.haptics.help")
@@ -213,10 +227,22 @@ struct KeymappingView: View {
                 }
                 HStack {
                     Toggle("settings.toggle.hapticsCoreHapticsProxy", isOn: $settings.settings.hapticsCoreHapticsProxy)
-                        .disabled(!settings.settings.hapticsEnabled)
+                        .disabled(!settings.settings.hapticsEnabled || settings.settings.waveformEnabled)
                         .help("settings.toggle.hapticsCoreHapticsProxy.help")
                     Spacer()
                 }
+                if settings.info.bundleIdentifier == AppSettingsData.endfieldID {
+                    Divider()
+                    if settings.info.bundleVersion == AppSettingsData.endfieldVersion &&
+                        Bundle.main.url(forResource: "DualSenseSession", withExtension: "zsh") != nil {
+                        Toggle("settings.haptics.waveform", isOn: $settings.settings.waveformEnabled)
+                            .disabled(!settings.settings.hapticsEnabled)
+                        Text("settings.haptics.waveform.help").font(.caption).foregroundColor(.secondary)
+                    } else {
+                        Text("settings.haptics.unsupported").font(.caption).foregroundColor(.secondary)
+                    }
+                }
+                Text("settings.haptics.restart").font(.caption).foregroundColor(.secondary)
                 Spacer()
             }
             .padding()
