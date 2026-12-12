@@ -13,7 +13,7 @@ struct UpdateSettings: View {
     @AppStorage("SUEnableAutomaticChecks") var autoUpdate = false
 
     var body: some View {
-        if UpdaterViewModel.isCustomBuild {
+        if AppIntegrity.isDualSenseBuild {
             Text("preferences.dualsense.manualUpdates")
                 .padding(20)
                 .frame(width: 600, height: 100)
