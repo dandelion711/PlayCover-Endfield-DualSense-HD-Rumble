@@ -116,7 +116,7 @@ class PlayApp: BaseApp {
                     createAlias()
 
                     let waveform = usesPlayTools && PlayTools.components.ready && settings.settings.shouldStartWriter(
-                        for: info.bundleIdentifier, version: info.bundleVersion)
+                        for: info.bundleIdentifier)
                     runAppExec(waveform: waveform)
                 }
             }

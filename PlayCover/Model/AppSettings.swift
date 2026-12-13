@@ -58,7 +58,6 @@ struct AppSettingsData: Codable {
     var hapticsCoreHapticsProxy = false
 
     static let endfieldID = "com.gryphline.endfield.ios"
-    static let endfieldVersion = "1.7.2"
     var hapticsEndfieldMotion = false
     var hapticsEndfieldPCM = false
     var hapticsEndfieldPunch = false
@@ -75,8 +74,8 @@ struct AppSettingsData: Codable {
         }
     }
 
-    func shouldStartWriter(for identifier: String, version: String) -> Bool {
-        identifier == Self.endfieldID && version == Self.endfieldVersion && hapticsEnabled && waveformEnabled
+    func shouldStartWriter(for identifier: String) -> Bool {
+        identifier == Self.endfieldID && hapticsEnabled && waveformEnabled
     }
 
     init() {}

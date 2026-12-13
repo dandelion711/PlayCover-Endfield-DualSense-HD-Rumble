@@ -265,8 +265,7 @@ private struct ControllerHapticsView: View {
                 }
                 if settings.info.bundleIdentifier == AppSettingsData.endfieldID {
                     Divider()
-                    if settings.info.bundleVersion == AppSettingsData.endfieldVersion &&
-                        AppIntegrity.isDualSenseBuild {
+                    if AppIntegrity.isDualSenseBuild {
                         Toggle("settings.haptics.waveform", isOn: $settings.settings.waveformEnabled)
                             .disabled(!settings.settings.hapticsEnabled)
                             .disabled(!PlayTools.components.ready)

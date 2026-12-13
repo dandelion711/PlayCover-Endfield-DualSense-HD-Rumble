@@ -20,20 +20,19 @@ var settings = try decoder.decode(AppSettingsData.self, from: encoder.encode(["b
 precondition(settings.hapticsEnabled && !settings.hapticsCoreHapticsProxy && !settings.waveformEnabled)
 settings.waveformEnabled = true
 settings = try roundTrip(settings)
-precondition(settings.shouldStartWriter(for: id, version: "1.7.2"))
-precondition(!settings.shouldStartWriter(for: id, version: "1.7.3"))
-precondition(!settings.shouldStartWriter(for: "other", version: "1.7.2"))
+precondition(settings.shouldStartWriter(for: id))
+precondition(!settings.shouldStartWriter(for: "other"))
 settings.hapticsEnabled = false
 settings = try roundTrip(settings)
-precondition(!settings.shouldStartWriter(for: id, version: "1.7.2"))
+precondition(!settings.shouldStartWriter(for: id))
 settings.waveformEnabled = false
 precondition(!settings.hapticsEndfieldMotion && !settings.hapticsEndfieldPCM)
 if CommandLine.arguments.count == 2 {
     let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
     let existing = try roundTrip(decoder.decode(AppSettingsData.self, from: data))
-    precondition(existing.shouldStartWriter(for: id, version: "1.7.2"))
+    precondition(existing.shouldStartWriter(for: id))
 }
-print("Settings migration, round trip, opt-out and game/version guards passed")
+print("Settings migration, round trip, opt-out and Endfield-only guard passed")
 SWIFT
 swiftc "$tmp/main.swift" PlayCover/Model/DiscordActivity.swift -o "$tmp/test"
 "$tmp/test" "$@"
