@@ -1,5 +1,7 @@
 # Endfield DualSense verification
 
+These gameplay results describe the earlier local build. The beta adds version-independent eligibility and long-path support. Gameplay on other versions remains unverified.
+
 13 December 2026 · PlayCover 3.1.0 · Endfield iOS 1.7.2 · Apple Silicon
 
 The game loaded the same PlayTools executable as the installed PlayCover DualSense bundle. The bundled writer ran as a single process. The game assigned the sole unassigned DualSense to Player 1, opened the indexed Wwise output and enabled waveform playback. The tester reported more consistent feedback.
