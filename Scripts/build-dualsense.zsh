@@ -37,6 +37,7 @@ xcrun clang -arch arm64 -mmacosx-version-min=12.0 -O2 -Wall -Wextra -Werror \
     -o "$contents/Helpers/EndfieldPCM"
 codesign --force --sign - "$contents/Helpers/EndfieldPCM"
 cp "$tools/Tools/DualSense/GameMode.awk" Scripts/DualSenseSession.zsh "$contents/Resources/"
+plutil -replace PlayCoverDualSense -bool YES "$contents/Info.plist"
 plutil -replace CFBundleDisplayName -string 'PlayCover DualSense' "$contents/Info.plist"
 codesign --force --sign - --entitlements PlayCover/PlayCoverRelease.entitlements "$app"
 codesign --verify --deep --strict --verbose "$app"
