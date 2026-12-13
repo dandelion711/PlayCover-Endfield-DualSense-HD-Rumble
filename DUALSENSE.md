@@ -10,6 +10,10 @@ Use **PlayCover DualSense.app** from your Applications folder. This preview uses
 4. For **Endfield 1.7.2** (com.gryphline.endfield.ios), read the warning and opt in to **DualSense Bluetooth waveform playback**. This enables the proxy too. Existing enabled preferences carry over. Use the PlayCover library to start the game. Opening a game alias directly skips the session helper. No Terminal launcher or login item is needed.
 5. In controller mode the first effect can use ordinary rumble while capture starts. Later effects use resampled Wwise Motion data when available. Both grips receive the same source signal. The minimum pulse setting applies to ordinary rumble. Intensity also scales the waveform.
 
+For smooth playback keep Endfield in macOS full screen and in front. Check the Game Mode log after testing. If Bluetooth writes repeatedly exceed the 21.33 ms block duration, some effects can lose detail. The writer allows up to 6 ms of extra buffering at the start of a burst to absorb timing variation. The first block may take longer to dispatch under load.
+
+When the sole controller is an unassigned DualSense, the Endfield adapter assigns it Player 1 in controller mode. It leaves existing player assignments alone. Connect one standard DualSense for this preview.
+
 ## Scope and risks
 
 The Endfield adapter calls the game's own Wwise methods through Unity. Account safety and stability cannot be guaranteed. It is opt-in and checks both game ID and version. A different game version keeps the preferences but skips this adapter and the helper pending validation. Other games get the general forwarding layer only. No game content ships with this project.
