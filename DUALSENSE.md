@@ -20,6 +20,12 @@ The Endfield adapter calls the game's own Wwise methods through Unity. Account s
 
 A Unity worker has crashed during game shutdown in local tests. The cause remains unresolved. This is a local ad hoc build without Developer ID signing or notarization. Treat it as a preview. Test with a backup of your settings. Do not publish or attach personal logs, account information or game files to bug reports.
 
+## Component checks
+
+At startup and before launching a game, the DualSense build checks the installed PlayTools framework, AKInterface, the bundled Swift compatibility library and the Bluetooth helper. The Haptics tab shows three status icons. A green check confirms the component passed its file checks. It does not verify a connected controller, account compatibility, or physical playback. If a helper check fails, waveform launch is skipped without an alert.
+
+The Swift compatibility library travels in PlayTools.framework/Versions/A/Frameworks and is reachable through the framework’s existing loader path. A missing installed copy can be repaired from the launcher. On a standard /Users home path, account names above 23 UTF-8 bytes exceed the current waveform socket limit. In that case the helper cannot open the socket even if the files passed their checks.
+
 ## Diagnosis and rollback
 
 - Look under `~/Library/Application Support/PlayTools/EndfieldPCM/`. A fresh `playback.log` with “PCM listener ready” confirms the writer started. Check active blocks during gameplay. A successful host write alone cannot confirm physical playback.
@@ -37,6 +43,7 @@ PlayCover/Scripts/build-dualsense.zsh
 cd dist
 shasum -a 256 -c PlayCover-DualSense-arm64.zip.sha256
 ditto -x -k PlayCover-DualSense-arm64.zip .
+../PlayCover/Scripts/test-dualsense-components.zsh "PlayCover DualSense.app"
 ../PlayCover/Scripts/test-dualsense-session.zsh "PlayCover DualSense.app"
 ```
 
