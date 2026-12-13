@@ -1,0 +1,46 @@
+# PlayCover DualSense 3.1.0 · Apple Silicon preview
+
+Use **PlayCover DualSense.app** from your Applications folder. This preview uses the same game library, preferences and shared PlayTools path as PlayCover. Quit the stock app first. Keep the two apps in separate locations. The custom build uses manual app updates so an upstream launcher update cannot silently replace the bundled integration.
+
+## Playing
+
+1. Pair a standard DualSense over Bluetooth. Launch **PlayCover DualSense**.
+2. In **Settings → Install**, leave **Always install PlayTools** enabled for new games and IPA updates. When prompted during installation, choose to include PlayTools. Games installed without PlayTools need it added before forwarding can work.
+3. Open a game's **Settings → Haptics**. Ordinary iOS vibration and UIKit feedback forwarding default to on. Enable **Proxy CoreHaptics to Controller** per game if needed. Quit and relaunch the game after changes. A game must actually emit supported events.
+4. For **Endfield 1.7.2** (com.gryphline.endfield.ios), read the warning and opt in to **DualSense Bluetooth waveform playback**. This enables the proxy too. Existing enabled preferences carry over. Use the PlayCover library to start the game. Opening a game alias directly skips the session helper. No Terminal launcher or login item is needed.
+5. In controller mode the first effect can use ordinary rumble while capture starts. Later effects use resampled Wwise Motion data when available. Both grips receive the same source signal. The minimum pulse setting applies to ordinary rumble. Intensity also scales the waveform.
+
+## Scope and risks
+
+The Endfield adapter calls the game's own Wwise methods through Unity. Account safety and stability cannot be guaranteed. It is opt-in and checks both game ID and version. A different game version keeps the preferences but skips this adapter and the helper pending validation. Other games get the general forwarding layer only. No game content ships with this project.
+
+A Unity worker has crashed during game shutdown in local tests. The cause remains unresolved. This is a local ad hoc build without Developer ID signing or notarization. Treat it as a preview. Test with a backup of your settings. Do not publish or attach personal logs, account information or game files to bug reports.
+
+## Diagnosis and rollback
+
+- Look under `~/Library/Application Support/PlayTools/EndfieldPCM/`. A fresh `playback.log` with “PCM listener ready” confirms the writer started. Check active blocks during gameplay. A successful host write alone cannot confirm physical playback.
+- `game-mode.log` records observed Game Mode transitions. Waiting or missing telemetry means unknown. The helper does not force Game Mode on.
+- To stop waveform output, turn it off in Haptics and relaunch. The proxy has its own switch. Turn off **Forward Haptics to Controller** to disable the complete haptics integration for that game.
+- Quit games and the custom app before returning to stock PlayCover. Opening stock restores its shared framework and can remove custom preferences on the next settings write. To return to the preview, quit stock, open this build and check Haptics. No game reinstall is needed for an existing PlayTools-linked installation.
+
+## Building and checking
+
+The source archive contains sibling PlayCover and PlayTools trees, both licenses and Swift package resolution files. The local build used Xcode 27.2 and Carthage 0.40.0. Install Xcode and Carthage, select the full Xcode toolchain, and allow Swift package downloads on the first build. From the extracted parent directory run
+
+```sh
+PlayCover/Scripts/test-haptics-settings.zsh
+PlayCover/Scripts/build-dualsense.zsh
+cd dist
+shasum -a 256 -c PlayCover-DualSense-arm64.zip.sha256
+ditto -x -k PlayCover-DualSense-arm64.zip .
+../PlayCover/Scripts/test-dualsense-session.zsh "PlayCover DualSense.app"
+```
+
+The build script selects local PlayTools, verifies the packaged executable code against the framework it just built, signs the app locally, checks nested signatures and writes an archive. A normal upstream Xcode build can still select the stock Carthage dependency. Use the script for this variant.
+
+## Before public distribution
+
+- Publish paired source revisions with the build script, both license files, third-party notices, matching checksums and the Bluetooth implementation credit in PlayTools. Review provenance and distribution requirements before release.
+- Submit the general controller changes and tests separately from the experimental per-game adapter. Keep compatibility results by game version, controller, transport and macOS version.
+- Test a fresh IPA install and a real upgrade, controller reconnects, repeated exits, long gameplay, a game with native controller feedback and a second game using the proxy. Reproduce the shutdown fault with and without the adapter. Verify Game Mode and check sustained output physically.
+- For a public binary, establish a dedicated signed and notarized release process and test installation on another Mac. Do not ship game files or require system security changes.
