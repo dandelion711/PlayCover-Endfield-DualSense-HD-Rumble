@@ -1,132 +1,60 @@
-<div id="top"></div>
+# PlayCover Endfield DualSense HD Rumble
 
-‎<h1 align="center">[![Contributors][contributors-shield]][contributors-url]
-[![Forks][forks-shield]][forks-url]
-[![Stargazers][stars-shield]][stars-url]
-[![Issues][issues-shield]][issues-url]
-[![GPLv3 License][license-shield]][license-url]
-[![Weblate](https://img.shields.io/weblate/progress/playcover?style=for-the-badge)](https://hosted.weblate.org/projects/playcover/playcover/)
-</h1>
+Play **Arknights: Endfield** on an Apple Silicon Mac with **PS5 DualSense Bluetooth haptics**. This unofficial PlayCover fork restores the iOS game's Wwise Motion feedback in controller mode. It sends the vibration waveform to both grips, preserving changes in texture and intensity through an impact.
 
+**[Build and install](#build-and-install)** · [Fix missing rumble](#no-rumble-or-muffled-feedback) · [Test results](VERIFICATION.md) · [PlayTools source](https://github.com/dandelion711/PlayTools-Endfield-DualSense-HD-Rumble)
 
+**明日方舟：终末地** · Apple 芯片 Mac 上的 DualSense 蓝牙高清震动支持。仅测试过 iOS 版 1.7.2。请从 PlayCover 游戏库启动游戏。
 
-<!-- PROJECT LOGO -->
-<br />
-<div align="center">
-  <a href="https://github.com/PlayCover/PlayCover">
-    <img src="images/logo.png" alt="Logo" width="80" height="80">
-  </a>
+## Check compatibility first
 
-  <h3 align="center">PlayCover</h3>
+| Component | Tested configuration |
+| --- | --- |
+| Game | Arknights: Endfield iOS 1.7.2, `com.gryphline.endfield.ios` |
+| Controller | One standard Sony DualSense connected over Bluetooth |
+| Mac | Apple Silicon, PlayCover 3.1.0 with the paired PlayTools fork |
+| Feedback | Wwise Motion, 48 kHz mono converted to 3 kHz and sent to both grips |
+| Distribution | Source preview. Build locally with Xcode and Carthage. |
 
-  <p align="center">
-    Run iOS apps and games on Apple Silicon Macs with mouse, keyboard and controller support.
-    <br />
-    <br />
-    <a href="https://playcover.github.io/PlayBook">Documentation</a>
-    ·
-    <a href="https://discord.gg/RNCHsQHr3S">Discord</a>
-    ·
-    <a href="https://playcover.io/">Website</a>
-  </p>
-</div>
+**The adapter is experimental and opt-in.** It calls the game's Wwise audio methods through Unity. There is a risk of account action or instability. A Unity worker has occasionally crashed while quitting. New game versions skip the adapter until validated. No game files are included.
 
-<!-- ABOUT THE PROJECT -->
-## About The Project
+“HD Rumble” describes waveform playback in this project. The tested game provides one motion channel. Both grips receive the same signal. Independent left/right effects, adaptive triggers, USB playback and DualSense Edge support are outside this preview.
 
-Welcome to PlayCover! This software is all about allowing you to run iOS apps and games on Apple Silicon devices running macOS 12.0 or newer.
+## Build and install
 
-PlayCover works by putting applications through a wrapper which imitates an iPad. This allows the apps to run natively and perform very well.
-
-PlayCover also allows you to map custom touch controls to keyboard, which is not possible in alternative sideloading methods such as Sideloadly. 
-
-These controls include all the essentials, from WASD, camera movement, left and right clicks, and individual keymapping, similar to a popular Android emulator’s keymapping system called Bluestacks.
-
-This software was originally designed to run Genshin Impact on your Apple Silicon device, but it can now run a wide range of applications. Unfortunately, not all games are supported, and some may have bugs.
-
-Localisations handled in [Weblate](https://hosted.weblate.org/projects/playcover/).
-
-![Fancy logo](./images/dark.png#gh-dark-mode-only)
-![Fancy logo](./images/light.png#gh-light-mode-only)
-
-<p align="right"><a href="#top">⬆️ Back to top️</a></p>
-
-<!-- GETTING STARTED -->
-## Getting Started
-
-Follow the instructions below to get Genshin Impact, and many other games, up and running in no time.
-
-### Prerequisites
-
-At the moment, PlayCover can only run on Apple Silicon Macs. This means that only devices with M-series SoCs (eg. M1) are supported.
-
-If you have an Intel Mac, you can explore alternatives like Bootcamp or emulators.
-
-### Download
-
-You can download stable releases [here](https://github.com/PlayCover/PlayCover/releases), or build from source by following the instructions in the Documentation.
-
-### Documentation
-
-To learn how to setup and use PlayCover, visit the documentation [here](https://playcover.github.io/PlayBook).
-
-### Homebrew Cask
-We host a [Homebrew](https://brew.sh) tap with the [PlayCover cask](https://github.com/PlayCover/homebrew-playcover/blob/master/Casks/playcover-community.rb). To install from it run:
+Use a new folder on your Mac. Install full Xcode and Carthage first. The tested build used Xcode 27.2 and Carthage 0.40.0. The two checkout names below matter because the build script looks for a sibling folder named `PlayTools`.
 
 ```sh
-brew install --cask PlayCover/playcover/playcover-community
+mkdir EndfieldHD && cd EndfieldHD
+git clone https://github.com/dandelion711/PlayCover-Endfield-DualSense-HD-Rumble.git PlayCover
+git clone https://github.com/dandelion711/PlayTools-Endfield-DualSense-HD-Rumble.git PlayTools
+PlayCover/Scripts/build-dualsense.zsh
+cd dist
+shasum -a 256 -c PlayCover-DualSense-arm64.zip.sha256
+ditto -x -k PlayCover-DualSense-arm64.zip .
+open .
 ```
 
-To uninstall:
-1. Remove PlayCover using `brew uninstall --cask playcover-community`;
-2. Untap `PlayCover/playcover` with `brew untap PlayCover/playcover`.
+Quit stock PlayCover and any running games. Back up your game settings, then move **PlayCover DualSense.app** into your Applications folder. Keep your stock app separate. Both builds use the same shared framework and settings. Opening stock PlayCover can replace the custom framework. This build is signed locally and uses manual updates.
 
-<p align="right"><a href="#top">⬆️ Back to top️</a></p>
+## Enable haptics
 
+1. Connect the DualSense over Bluetooth. Open **PlayCover DualSense**.
+2. In **Settings → Install**, keep **Always install PlayTools** enabled. Endfield must have PlayTools installed.
+3. Open **Endfield → Settings → Haptics**. Enable **Forward Haptics to Controller** and **DualSense Bluetooth waveform playback (experimental)**. The required Core Haptics proxy turns on with waveform playback.
+4. Launch Endfield from the **PlayCover App Library** so the Bluetooth helper starts. Switch to controller mode, enable vibration in the game and try several impacts. The first cue can use ordinary rumble while capture starts.
 
+## No rumble or muffled feedback?
 
-<!-- LICENSE -->
-## License
+| Symptom | What to check |
+| --- | --- |
+| Waveform option missing | Check the iOS version, bundle ID, custom launcher and PlayTools installation. |
+| No vibration | Connect one DualSense and use the controller UI. An unassigned single DualSense is automatically assigned Player 1. |
+| Only the first impact works | Quit the game and reopen it from the PlayCover library. Launching a Finder alias directly skips the helper. |
+| Effects feel cut short | Keep Endfield in the foreground in macOS full screen. Verify Game Mode is on and check the writer's `lostActive` and `slowWrites` counters. |
 
-Distributed under the GPLv3 License. See `LICENSE` for more information.
+[Detailed diagnostics and rollback](DUALSENSE.md) · [Signal path and tests](https://github.com/dandelion711/PlayTools-Endfield-DualSense-HD-Rumble#readme)
 
+## About this fork
 
-
-<!-- CONTACT -->
-## Contact
-
-Lucas Lee - playcover@lucas.icu
-
-Depal - depal@playcover.io
-
-
-
-
-<!-- ACKNOWLEDGMENTS -->
-## Libraries Used
-
-These open source libraries were used to create this project.
-
-* [inject](https://github.com/paradiseduo/inject)
-* [PTFakeTouch](https://github.com/Ret70/PTFakeTouch)
-* [DownloadManager](https://github.com/shapedbyiris/download-manager)
-* [DataCache](https://github.com/huynguyencong/DataCache)
-* [SwiftUI CachedAsyncImage](https://github.com/bullinnyc/CachedAsyncImage)
-
-* Thanks to @iVoider for creating such a great project!
-
-<p align="right"><a href="#top">⬆️ Back to top️</a></p>
-
-
-
-<!-- MARKDOWN LINKS & IMAGES -->
-[contributors-shield]: https://img.shields.io/github/contributors/PlayCover/PlayCover.svg?style=for-the-badge
-[contributors-url]: https://github.com/PlayCover/PlayCover/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/PlayCover/PlayCover.svg?style=for-the-badge
-[forks-url]: https://github.com/PlayCover/PlayCover/network/members
-[stars-shield]: https://img.shields.io/github/stars/PlayCover/PlayCover.svg?style=for-the-badge
-[stars-url]: https://github.com/PlayCover/PlayCover/stargazers
-[issues-shield]: https://img.shields.io/github/issues/PlayCover/PlayCover.svg?style=for-the-badge
-[issues-url]: https://github.com/PlayCover/PlayCover/issues
-[license-shield]: https://img.shields.io/github/license/PlayCover/PlayCover.svg?style=for-the-badge
-[license-url]: https://github.com/PlayCover/PlayCover/blob/master/LICENSE
+Built on [PlayCover](https://github.com/PlayCover/PlayCover) and [PlayTools](https://github.com/PlayCover/PlayTools). The Bluetooth packet layout was cross-checked against [MacGameFix](https://github.com/MathiasKowoll/MacGameFix). This is an independent community project. See the [upstream README](UPSTREAM.md) and [GPLv3 license](LICENSE).

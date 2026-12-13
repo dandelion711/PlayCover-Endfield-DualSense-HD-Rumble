@@ -29,7 +29,7 @@ A Unity worker has crashed during game shutdown in local tests. The cause remain
 
 ## Building and checking
 
-The source archive contains sibling PlayCover and PlayTools trees, both licenses and Swift package resolution files. The local build used Xcode 27.2 and Carthage 0.40.0. Install Xcode and Carthage, select the full Xcode toolchain, and allow Swift package downloads on the first build. From the extracted parent directory run
+Follow the [paired checkout instructions](README.md#build-and-install). The two repositories contain separate licenses and Swift package resolution files. The local build used Xcode 27.2 and Carthage 0.40.0. Install Xcode and Carthage, select the full Xcode toolchain, and allow Swift package downloads on the first build. From the parent directory containing both checkouts run
 
 ```sh
 PlayCover/Scripts/test-haptics-settings.zsh
@@ -41,10 +41,3 @@ ditto -x -k PlayCover-DualSense-arm64.zip .
 ```
 
 The build script selects local PlayTools, verifies the packaged executable code against the framework it just built, signs the app locally, checks nested signatures and writes an archive. A normal upstream Xcode build can still select the stock Carthage dependency. Use the script for this variant.
-
-## Before public distribution
-
-- Publish paired source revisions with the build script, both license files, third-party notices, matching checksums and the Bluetooth implementation credit in PlayTools. Review provenance and distribution requirements before release.
-- Submit the general controller changes and tests separately from the experimental per-game adapter. Keep compatibility results by game version, controller, transport and macOS version.
-- Test a fresh IPA install and a real upgrade, controller reconnects, repeated exits, long gameplay, a game with native controller feedback and a second game using the proxy. Reproduce the shutdown fault with and without the adapter. Verify Game Mode and check sustained output physically.
-- For a public binary, establish a dedicated signed and notarized release process and test installation on another Mac. Do not ship game files or require system security changes.
