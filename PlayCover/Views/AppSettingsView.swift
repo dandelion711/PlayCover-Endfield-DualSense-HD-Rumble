@@ -145,7 +145,7 @@ struct AppSettingsView: View {
             hasAlias = viewModel.app.hasAlias()
         }
         .padding()
-        .frame(height: 400)
+        .frame(height: viewModel.app.info.bundleIdentifier == AppSettingsData.endfieldID ? 490 : 400)
     }
 }
 
@@ -190,12 +190,44 @@ struct KeymappingView: View {
     }
 }
 
+private struct HapticsComponentRow: View {
+    let checks: DualSenseComponents
+
+    var body: some View {
+        HStack(spacing: 12) {
+            item("PlayTools", checks.framework)
+            Spacer()
+            item("settings.haptics.runtime", checks.runtime)
+            Spacer()
+            item("settings.haptics.helper", checks.helper)
+        }
+        .font(.callout)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
+    }
+
+    private func item(_ label: LocalizedStringKey, _ passed: Bool) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: passed ? "checkmark.circle.fill" : "minus.circle")
+                .foregroundColor(passed ? .green : .secondary)
+                .accessibilityHidden(true)
+            Text(label)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(passed ? Text("settings.haptics.verified") : Text("settings.haptics.unverified"))
+    }
+}
+
 private struct ControllerHapticsView: View {
     @Binding var settings: AppSettings
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
+                if AppIntegrity.isDualSenseBuild && settings.info.bundleIdentifier == AppSettingsData.endfieldID {
+                    HapticsComponentRow(checks: PlayTools.components)
+                }
                 HStack {
                     Toggle("settings.toggle.haptics", isOn: $settings.settings.hapticsEnabled)
                         .help("settings.toggle.haptics.help")
@@ -233,10 +265,10 @@ private struct ControllerHapticsView: View {
                 }
                 if settings.info.bundleIdentifier == AppSettingsData.endfieldID {
                     Divider()
-                    if settings.info.bundleVersion == AppSettingsData.endfieldVersion &&
-                        AppIntegrity.isDualSenseBuild {
+                    if AppIntegrity.isDualSenseBuild {
                         Toggle("settings.haptics.waveform", isOn: $settings.settings.waveformEnabled)
                             .disabled(!settings.settings.hapticsEnabled)
+                            .disabled(!PlayTools.components.ready)
                         Text("settings.haptics.waveform.help").font(.caption).foregroundColor(.secondary)
                     } else {
                         Text("settings.haptics.unsupported").font(.caption).foregroundColor(.secondary)

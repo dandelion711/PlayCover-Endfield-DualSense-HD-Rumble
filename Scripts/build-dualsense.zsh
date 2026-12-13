@@ -30,13 +30,20 @@ done > "$work/text-hashes"
 [[ $(sort -u "$work/text-hashes" | wc -l) -eq 1 ]]
 xcrun vtool -show-build "$framework/PlayTools" | grep 'platform MACCATALYST'
 strings "$framework/PlayTools" | grep -x hapticsEndfieldPCM
+Scripts/embed-swift-runtime.zsh "$contents/Frameworks"
 mkdir -p "$contents/Helpers"
 xcrun clang -arch arm64 -mmacosx-version-min=12.0 -O2 -Wall -Wextra -Werror \
     "$tools/Tools/DualSense/sender.c" -framework IOKit -framework CoreFoundation \
     -o "$contents/Helpers/EndfieldPCM"
 codesign --force --sign - "$contents/Helpers/EndfieldPCM"
 cp "$tools/Tools/DualSense/GameMode.awk" Scripts/DualSenseSession.zsh "$contents/Resources/"
+plutil -replace PlayCoverDualSense -bool YES "$contents/Info.plist"
 plutil -replace CFBundleDisplayName -string 'PlayCover DualSense' "$contents/Info.plist"
+# Drop local build paths from debug symbols before signing the release.
+plugin="$framework/PlugIns/AKInterface.bundle"
+xcrun strip -S "$plugin/Contents/MacOS/AKInterface" "$framework/Versions/A/PlayTools" "$contents/MacOS/PlayCover"
+codesign --force --sign - "$plugin"
+codesign --force --sign - "$framework"
 codesign --force --sign - --entitlements PlayCover/PlayCoverRelease.entitlements "$app"
 codesign --verify --deep --strict --verbose "$app"
 name="PlayCover DualSense.app"

@@ -2,6 +2,10 @@
 
 Play **Arknights: Endfield** on an Apple Silicon Mac with **PS5 DualSense Bluetooth haptics**. This unofficial PlayCover fork restores the iOS game's Wwise Motion feedback in controller mode. It sends the vibration waveform to both grips, preserving changes in texture and intensity through an impact.
 
+**[Download the Apple Silicon app](https://github.com/dandelion711/PlayCover-Endfield-DualSense-HD-Rumble/releases/download/v1.0.0-beta.1/PlayCover-DualSense-arm64.zip)** · [Beta release and checksums](https://github.com/dandelion711/PlayCover-Endfield-DualSense-HD-Rumble/releases/tag/v1.0.0-beta.1)
+
+Quit stock PlayCover and running games, back up settings, extract the ZIP and move **PlayCover DualSense.app** into Applications. This beta is ad hoc signed and unnotarized. macOS may block opening it. The app includes PlayTools and the Bluetooth helper. [Enable haptics](#enable-haptics) after installation.
+
 **[Build and install](#build-and-install)** · [Fix missing rumble](#no-rumble-or-muffled-feedback) · [Test results](VERIFICATION.md) · [PlayTools source](https://github.com/dandelion711/PlayTools-Endfield-DualSense-HD-Rumble)
 
 **明日方舟：终末地** · Apple 芯片 Mac 上的 DualSense 蓝牙高清震动支持。仅测试过 iOS 版 1.7.2。请从 PlayCover 游戏库启动游戏。
@@ -10,13 +14,13 @@ Play **Arknights: Endfield** on an Apple Silicon Mac with **PS5 DualSense Blueto
 
 | Component | Tested configuration |
 | --- | --- |
-| Game | Arknights: Endfield iOS 1.7.2, `com.gryphline.endfield.ios` |
+| Game | Arknights: Endfield iOS (tested on 1.7.2), `com.gryphline.endfield.ios` |
 | Controller | One standard Sony DualSense connected over Bluetooth |
 | Mac | Apple Silicon, PlayCover 3.1.0 with the paired PlayTools fork |
 | Feedback | Wwise Motion, 48 kHz mono converted to 3 kHz and sent to both grips |
-| Distribution | Source preview. Build locally with Xcode and Carthage. |
+| Distribution | Apple Silicon ZIP or paired source archive. |
 
-**The adapter is experimental and opt-in.** It calls the game's Wwise audio methods through Unity. There is a risk of account action or instability. A Unity worker has occasionally crashed while quitting. New game versions skip the adapter until validated. No game files are included.
+**The adapter is experimental and opt-in.** It calls the game's Wwise audio methods through Unity. There is a risk of account action or instability. A Unity worker has occasionally crashed while quitting. Every version of the listed bundle can opt in. PlayTools checks for required audio methods at launch. Game updates can still break playback. No game files are included.
 
 “HD Rumble” describes waveform playback in this project. The tested game provides one motion channel. Both grips receive the same signal. Independent left/right effects, adaptive triggers, USB playback and DualSense Edge support are outside this preview.
 
@@ -41,14 +45,14 @@ Quit stock PlayCover and any running games. Back up your game settings, then mov
 
 1. Connect the DualSense over Bluetooth. Open **PlayCover DualSense**.
 2. In **Settings → Install**, keep **Always install PlayTools** enabled. Endfield must have PlayTools installed.
-3. Open **Endfield → Settings → Haptics**. Enable **Forward Haptics to Controller** and **DualSense Bluetooth waveform playback (experimental)**. The required Core Haptics proxy turns on with waveform playback.
+3. Open **Endfield → Settings → Haptics**. Enable **Forward Haptics to Controller** and **DualSense HD Rumble in Endfield**. The required Core Haptics proxy turns on with waveform playback.
 4. Launch Endfield from the **PlayCover App Library** so the Bluetooth helper starts. Switch to controller mode, enable vibration in the game and try several impacts. The first cue can use ordinary rumble while capture starts.
 
 ## No rumble or muffled feedback?
 
 | Symptom | What to check |
 | --- | --- |
-| Waveform option missing | Check the iOS version, bundle ID, custom launcher and PlayTools installation. |
+| Waveform option missing | Check the bundle ID, custom launcher and PlayTools installation. |
 | No vibration | Connect one DualSense and use the controller UI. An unassigned single DualSense is automatically assigned Player 1. |
 | Only the first impact works | Quit the game and reopen it from the PlayCover library. Launching a Finder alias directly skips the helper. |
 | Effects feel cut short | Keep Endfield in the foreground in macOS full screen. Verify Game Mode is on and check the writer's `lostActive` and `slowWrites` counters. |

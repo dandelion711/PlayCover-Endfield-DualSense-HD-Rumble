@@ -7,7 +7,7 @@ Use **PlayCover DualSense.app** from your Applications folder. This preview uses
 1. Pair a standard DualSense over Bluetooth. Launch **PlayCover DualSense**.
 2. In **Settings → Install**, leave **Always install PlayTools** enabled for new games and IPA updates. When prompted during installation, choose to include PlayTools. Games installed without PlayTools need it added before forwarding can work.
 3. Open a game's **Settings → Haptics**. Ordinary iOS vibration and UIKit feedback forwarding default to on. Enable **Proxy CoreHaptics to Controller** per game if needed. Quit and relaunch the game after changes. A game must actually emit supported events.
-4. For **Endfield 1.7.2** (com.gryphline.endfield.ios), read the warning and opt in to **DualSense Bluetooth waveform playback**. This enables the proxy too. Existing enabled preferences carry over. Use the PlayCover library to start the game. Opening a game alias directly skips the session helper. No Terminal launcher or login item is needed.
+4. For **Endfield iOS** (com.gryphline.endfield.ios), read the warning and opt in to **DualSense HD Rumble in Endfield**. This enables the proxy too. Existing enabled preferences carry over. Use the PlayCover library to start the game. Opening a game alias directly skips the session helper. No Terminal launcher or login item is needed.
 5. In controller mode the first effect can use ordinary rumble while capture starts. Later effects use resampled Wwise Motion data when available. Both grips receive the same source signal. The minimum pulse setting applies to ordinary rumble. Intensity also scales the waveform.
 
 For smooth playback keep Endfield in macOS full screen and in front. Check the Game Mode log after testing. If Bluetooth writes repeatedly exceed the 21.33 ms block duration, some effects can lose detail. The writer allows up to 6 ms of extra buffering at the start of a burst to absorb timing variation. The first block may take longer to dispatch under load.
@@ -16,9 +16,15 @@ When the sole controller is an unassigned DualSense, the Endfield adapter assign
 
 ## Scope and risks
 
-The Endfield adapter calls the game's own Wwise methods through Unity. Account safety and stability cannot be guaranteed. It is opt-in and checks both game ID and version. A different game version keeps the preferences but skips this adapter and the helper pending validation. Other games get the general forwarding layer only. No game content ships with this project.
+The Endfield adapter calls the game's own Wwise methods through Unity. Account safety and stability cannot be guaranteed. Every version of the listed iOS bundle can opt in. PlayTools checks for the required audio methods at launch and skips capture if they are missing. Only 1.7.2 has been tested in gameplay. Changes to audio behavior can still break compatibility. Other games get the general forwarding layer only. No game content ships with this project.
 
 A Unity worker has crashed during game shutdown in local tests. The cause remains unresolved. This is a local ad hoc build without Developer ID signing or notarization. Treat it as a preview. Test with a backup of your settings. Do not publish or attach personal logs, account information or game files to bug reports.
+
+## Component checks
+
+At startup and before launching a game, the DualSense build checks the installed PlayTools framework, AKInterface, the bundled Swift compatibility library and the Bluetooth helper. The Haptics tab shows three status icons. A green check confirms the component passed its file checks. It does not verify a connected controller, account compatibility, or physical playback. If a helper check fails, waveform launch is skipped without an alert.
+
+The Swift compatibility library travels in PlayTools.framework/Versions/A/Frameworks and is reachable through the framework’s existing loader path. A missing installed copy can be repaired from the launcher. For long home paths the helper creates a short, private alias to the game cache. PlayTools checks that the alias identifies the same socket owned by the current user. The helper removes the alias on normal exit.
 
 ## Diagnosis and rollback
 
@@ -37,6 +43,7 @@ PlayCover/Scripts/build-dualsense.zsh
 cd dist
 shasum -a 256 -c PlayCover-DualSense-arm64.zip.sha256
 ditto -x -k PlayCover-DualSense-arm64.zip .
+../PlayCover/Scripts/test-dualsense-components.zsh "PlayCover DualSense.app"
 ../PlayCover/Scripts/test-dualsense-session.zsh "PlayCover DualSense.app"
 ```
 

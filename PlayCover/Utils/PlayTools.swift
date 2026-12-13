@@ -47,12 +47,33 @@ class PlayTools {
 
     private static let installationLock = NSLock()
 
+    private static var lastCheck = DualSenseComponents.unchecked
+    static var components: DualSenseComponents {
+        installationLock.lock()
+        defer { installationLock.unlock() }
+        return lastCheck
+    }
+
     // Also called before launch and installation. Another PlayCover build
     // can replace the shared framework while this one is still running.
     static func installOnSystem() throws {
         installationLock.lock()
         defer { installationLock.unlock() }
         let files = FileManager.default
+        let contents = Bundle.main.bundleURL.appendingPathComponent("Contents")
+        if AppIntegrity.isDualSenseBuild {
+            lastCheck = .unchecked
+            let source = DualSenseComponents.inspect(contents: contents, installed: bundledPlayToolsFramework)
+            guard source.framework && source.runtime else {
+                lastCheck = source
+                return
+            }
+        }
+        defer {
+            if AppIntegrity.isDualSenseBuild {
+                lastCheck = DualSenseComponents.inspect(contents: contents, installed: playToolsFramework)
+            }
+        }
         if files.contentsEqual(atPath: bundledPlayToolsFramework.path, andPath: playToolsFramework.path) {
             return
         }
@@ -352,4 +373,51 @@ class PlayTools {
             }
         }
 	}
+}
+
+// Component integrity only. This does not claim a connected pad or a live Wwise stream.
+struct DualSenseComponents {
+    let framework: Bool
+    let runtime: Bool
+    let helper: Bool
+    var ready: Bool { framework && runtime && helper }
+
+    static let unchecked = DualSenseComponents(framework: false, runtime: false, helper: false)
+
+    private static func verify(_ url: URL) -> Bool {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/codesign")
+        process.arguments = ["--verify", "--strict", "--deep", url.path]
+        process.standardError = FileHandle.nullDevice
+        do {
+            try process.run()
+            process.waitUntilExit()
+            return process.terminationStatus == 0
+        } catch {
+            return false
+        }
+    }
+
+    static func inspect(contents: URL, installed: URL) -> DualSenseComponents {
+        let files = FileManager.default
+        let source = contents.appendingPathComponent("Frameworks/PlayTools.framework")
+        let binary = installed.appendingPathComponent("PlayTools")
+        let plugIn = installed.appendingPathComponent("PlugIns/AKInterface.bundle/Contents/MacOS/AKInterface")
+        let library = "Frameworks/libswiftCompatibilitySpan.dylib"
+        let bundled = contents.appendingPathComponent(library)
+        let nested = installed.appendingPathComponent(library)
+        let resolved = binary.resolvingSymlinksInPath().deletingLastPathComponent().appendingPathComponent(library)
+        let writer = contents.appendingPathComponent("Helpers/EndfieldPCM")
+        let resources = contents.appendingPathComponent("Resources")
+        let framework = files.isExecutableFile(atPath: binary.path) &&
+            files.isExecutableFile(atPath: plugIn.path) &&
+            files.contentsEqual(atPath: source.path, andPath: installed.path) && verify(installed)
+        let runtime = files.isReadableFile(atPath: nested.path) &&
+            nested.resolvingSymlinksInPath() == resolved &&
+            files.contentsEqual(atPath: bundled.path, andPath: nested.path) && verify(nested)
+        let helper = files.isExecutableFile(atPath: writer.path) &&
+            files.isReadableFile(atPath: resources.appendingPathComponent("DualSenseSession.zsh").path) &&
+            files.isReadableFile(atPath: resources.appendingPathComponent("GameMode.awk").path) && verify(writer)
+        return DualSenseComponents(framework: framework, runtime: runtime, helper: helper)
+    }
 }

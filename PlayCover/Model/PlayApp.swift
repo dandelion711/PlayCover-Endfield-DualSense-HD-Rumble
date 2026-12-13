@@ -115,8 +115,8 @@ class PlayApp: BaseApp {
                     removeAlias()
                     createAlias()
 
-                    let waveform = usesPlayTools && settings.settings.shouldStartWriter(
-                        for: info.bundleIdentifier, version: info.bundleVersion)
+                    let waveform = usesPlayTools && PlayTools.components.ready && settings.settings.shouldStartWriter(
+                        for: info.bundleIdentifier)
                     runAppExec(waveform: waveform)
                 }
             }
@@ -162,23 +162,12 @@ extension PlayApp {
     }
 
     private func startWaveformSession(pid: pid_t) {
-        guard let script = Bundle.main.url(forResource: "DualSenseSession", withExtension: "zsh") else {
-            Log.shared.error("DualSense session helper missing")
-            return
-        }
+        guard let script = Bundle.main.url(forResource: "DualSenseSession", withExtension: "zsh") else { return }
         let session = Process()
         session.executableURL = URL(fileURLWithPath: "/bin/zsh")
         session.arguments = ["-f", script.path, String(pid)]
-        session.terminationHandler = { process in
-            if process.terminationStatus != 0 {
-                Log.shared.error("DualSense session failed. Check PlayTools/EndfieldPCM/playback.log in Application Support.")
-            }
-        }
-        do {
-            try session.run()
-        } catch {
-            Log.shared.error(error)
-        }
+        // PlayTools keeps native feedback when the helper cannot connect.
+        try? session.run()
     }
 
     func runAppExec(waveform: Bool) {

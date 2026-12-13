@@ -168,9 +168,13 @@
 "settings.toggle.disableBuiltinMouse" = "Disable Built-in Mouse Support";
 "settings.toggle.disableBuiltinMouse.help" = "Disable the app’s built-in mouse support to avoid click conflicts.";
 "settings.tab.haptics" = "Haptics";
-"settings.haptics.waveform" = "DualSense Bluetooth waveform playback (experimental)";
-"settings.haptics.waveform.help" = "Enables the Core Haptics proxy and calls Endfield’s Wwise audio adapter. This can affect stability and may carry account risk. Launch from PlayCover with the controller connected.";
-"settings.haptics.unsupported" = "Waveform playback requires Endfield 1.7.2 and the DualSense build of PlayCover.";
+"settings.haptics.runtime" = "Swift runtime";
+"settings.haptics.helper" = "Bluetooth helper";
+"settings.haptics.verified" = "Verified";
+"settings.haptics.unverified" = "Unavailable";
+"settings.haptics.waveform" = "DualSense HD Rumble in Endfield";
+"settings.haptics.waveform.help" = "Experimental Bluetooth support. Enables the Core Haptics proxy and calls Endfield’s Wwise audio adapter. This can affect stability and may carry account risk. Launch from PlayCover with the controller connected.";
+"settings.haptics.unsupported" = "HD rumble requires the DualSense build of PlayCover.";
 "settings.haptics.restart" = "Relaunch the game to apply changes. Minimum pulse duration applies to ordinary rumble only.";
 "settings.toggle.haptics" = "Forward Haptics to Controller";
 "settings.toggle.haptics.help" = "Route iOS haptic feedback and vibration calls to a connected controller.";

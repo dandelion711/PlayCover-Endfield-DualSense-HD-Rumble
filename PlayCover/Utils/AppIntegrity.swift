@@ -37,7 +37,8 @@ class AppIntegrity: ObservableObject {
         Bundle.main.resourceURL?.deletingLastPathComponent().deletingLastPathComponent()
     }
 
-    static let isDualSenseBuild = Bundle.main.url(forResource: "DualSenseSession", withExtension: "zsh") != nil
+    static let isDualSenseBuild = Bundle.main.object(forInfoDictionaryKey: "PlayCoverDualSense") as? Bool == true ||
+        Bundle.main.url(forResource: "DualSenseSession", withExtension: "zsh") != nil
 
     private static var expectedUrl: URL {
         if isDualSenseBuild {
