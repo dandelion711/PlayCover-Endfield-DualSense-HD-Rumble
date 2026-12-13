@@ -28,10 +28,11 @@ final class UpdaterViewModel: ObservableObject {
         // If you want to start the updater manually, pass false to startingUpdater and call .startUpdater() later
         // This is where you can also pass an updater delegate if you need one
         updaterController = SPUStandardUpdaterController(
-            startingUpdater: true,
+            startingUpdater: !AppIntegrity.isDualSenseBuild,
             updaterDelegate: nil,
             userDriverDelegate: nil)
 
+        guard !AppIntegrity.isDualSenseBuild else { return }
         updaterController.updater.publisher(for: \.canCheckForUpdates)
             .assign(to: &$canCheckForUpdates)
 
@@ -41,6 +42,7 @@ final class UpdaterViewModel: ObservableObject {
     }
 
     func checkForUpdates() {
+        guard !AppIntegrity.isDualSenseBuild else { return }
         updaterController.checkForUpdates(nil)
     }
 }

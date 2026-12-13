@@ -13,7 +13,11 @@ class AppsVM: ObservableObject {
 
     private init() {
         try? AppsVM.ensureBaseDirectoriesExist()
-        PlayTools.installOnSystem()
+        do {
+            try PlayTools.installOnSystem()
+        } catch {
+            Log.shared.error(error)
+        }
         fetchApps()
     }
 

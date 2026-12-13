@@ -45,35 +45,37 @@ class PlayTools {
         return playCoverPath
     }
 
-    static func installOnSystem() {
-        Task(priority: .background) {
-            do {
-                Log.shared.log("Installing PlayTools")
+    private static let installationLock = NSLock()
 
-                // Check if Frameworks folder exists, if not, create it
-                if !FileManager.default.fileExists(atPath: frameworksURL.path) {
-                    try FileManager.default.createDirectory(
-                        atPath: frameworksURL.path,
-                        withIntermediateDirectories: true,
-                        attributes: [:])
-                }
-
-                // Check if a version of PlayTools is already installed, if so remove it
-                FileManager.default.delete(at: URL(fileURLWithPath: playToolsFramework.path))
-
-                // Install version of PlayTools bundled with PlayCover
-                Log.shared.log("Copying PlayTools to Frameworks")
-                if FileManager.default.fileExists(atPath: playToolsFramework.path) {
-                    try FileManager.default.removeItem(at: playToolsFramework)
-                }
-                try FileManager.default.copyItem(at: bundledPlayToolsFramework, to: playToolsFramework)
-            } catch {
-                Log.shared.error(error)
-            }
+    // Also called before launch and installation. Another PlayCover build
+    // can replace the shared framework while this one is still running.
+    static func installOnSystem() throws {
+        installationLock.lock()
+        defer { installationLock.unlock() }
+        let files = FileManager.default
+        if files.contentsEqual(atPath: bundledPlayToolsFramework.path, andPath: playToolsFramework.path) {
+            return
         }
+        try files.createDirectory(at: frameworksURL, withIntermediateDirectories: true)
+        let stage = frameworksURL.appendingPathComponent(".PlayTools-" + UUID().uuidString)
+        try files.copyItem(at: bundledPlayToolsFramework, to: stage)
+        defer { try? files.removeItem(at: stage) }
+        guard files.contentsEqual(atPath: bundledPlayToolsFramework.path, andPath: stage.path) else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        if files.fileExists(atPath: playToolsFramework.path) {
+            // Same-volume swap keeps the dylib path valid even on failure.
+            guard renamex_np(stage.path, playToolsFramework.path, UInt32(RENAME_SWAP)) == 0 else {
+                throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+            }
+        } else {
+            try files.moveItem(at: stage, to: playToolsFramework)
+        }
+        Log.shared.log("Installed bundled PlayTools")
     }
 
     static func installInIPA(_ exec: URL) async throws {
+        try installOnSystem()
         var binary = try Data(contentsOf: exec)
         try Macho.stripBinary(&binary)
 

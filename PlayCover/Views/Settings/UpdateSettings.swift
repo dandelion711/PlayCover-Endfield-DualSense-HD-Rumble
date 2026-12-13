@@ -13,6 +13,16 @@ struct UpdateSettings: View {
     @AppStorage("SUEnableAutomaticChecks") var autoUpdate = false
 
     var body: some View {
+        if AppIntegrity.isDualSenseBuild {
+            Text("preferences.dualsense.manualUpdates")
+                .padding(20)
+                .frame(width: 600, height: 100)
+        } else {
+            updateControls
+        }
+    }
+
+    private var updateControls: some View {
         Form {
             Toggle("preferences.toggle.automaticUpdates", isOn: $autoUpdate)
             Button("preferences.button.checkForUpdates") {

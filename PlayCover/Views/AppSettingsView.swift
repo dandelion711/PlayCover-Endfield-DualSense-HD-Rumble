@@ -81,6 +81,9 @@ struct AppSettingsView: View {
                         Text("settings.tab.km")
                     }
                     .disabled(!(hasPlayTools ?? true))
+                ControllerHapticsView(settings: $viewModel.settings)
+                    .tabItem { Text("settings.tab.haptics") }
+                    .disabled(!(hasPlayTools ?? true))
                 GraphicsView(settings: $viewModel.settings)
                     .tabItem {
                         Text("settings.tab.graphics")
@@ -184,6 +187,73 @@ struct KeymappingView: View {
             }
             .padding()
         }
+    }
+}
+
+private struct ControllerHapticsView: View {
+    @Binding var settings: AppSettings
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Toggle("settings.toggle.haptics", isOn: $settings.settings.hapticsEnabled)
+                        .help("settings.toggle.haptics.help")
+                    Spacer()
+                }
+                HStack {
+                    Text(String(
+                        format: NSLocalizedString("settings.slider.hapticsIntensity", comment: ""),
+                        settings.settings.hapticsIntensity * 100))
+                    Spacer()
+                    Slider(
+                        value: $settings.settings.hapticsIntensity,
+                        in: 0.0...1.5,
+                        step: 0.05,
+                        label: { EmptyView() }
+                    )
+                        .frame(width: 250)
+                        .disabled(!settings.settings.hapticsEnabled)
+                }
+                HStack {
+                    Text(String(
+                        format: NSLocalizedString("settings.slider.hapticsMinPulseMs", comment: ""),
+                        settings.settings.hapticsMinPulseMs))
+                    Spacer()
+                    Slider(value: minPulseDurationBinding, in: 0...100, step: 5, label: { EmptyView() })
+                        .frame(width: 250)
+                        .disabled(!settings.settings.hapticsEnabled)
+                        .help("settings.slider.hapticsMinPulseMs.help")
+                }
+                HStack {
+                    Toggle("settings.toggle.hapticsCoreHapticsProxy", isOn: $settings.settings.hapticsCoreHapticsProxy)
+                        .disabled(!settings.settings.hapticsEnabled || settings.settings.waveformEnabled)
+                        .help("settings.toggle.hapticsCoreHapticsProxy.help")
+                    Spacer()
+                }
+                if settings.info.bundleIdentifier == AppSettingsData.endfieldID {
+                    Divider()
+                    if settings.info.bundleVersion == AppSettingsData.endfieldVersion &&
+                        AppIntegrity.isDualSenseBuild {
+                        Toggle("settings.haptics.waveform", isOn: $settings.settings.waveformEnabled)
+                            .disabled(!settings.settings.hapticsEnabled)
+                        Text("settings.haptics.waveform.help").font(.caption).foregroundColor(.secondary)
+                    } else {
+                        Text("settings.haptics.unsupported").font(.caption).foregroundColor(.secondary)
+                    }
+                }
+                Text("settings.haptics.restart").font(.caption).foregroundColor(.secondary)
+                Spacer()
+            }
+            .padding()
+        }
+    }
+
+    private var minPulseDurationBinding: Binding<Double> {
+        Binding(
+            get: { Double(settings.settings.hapticsMinPulseMs) },
+            set: { settings.settings.hapticsMinPulseMs = Int($0.rounded()) }
+        )
     }
 }
 

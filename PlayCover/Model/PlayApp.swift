@@ -64,6 +64,7 @@ class PlayApp: BaseApp {
     func launch() async {
         do {
             isStarting = true
+            defer { isStarting = false }
 
             if prohibitedToPlay {
                 await clearAllCache()
@@ -76,12 +77,14 @@ class PlayApp: BaseApp {
 
             if await VersionCheck.shared.checkNewVersion(myApp: self) { return }
 
+            try PlayTools.installOnSystem()
             settings.sync()
 
             // Install PlugIns/localizations before signing so the bundle is fully
             // assembled before its signature is sealed over its contents.
             // If the app does not have PlayTools, do not install PlugIns
-            if hasPlayTools() {
+            let usesPlayTools = hasPlayTools()
+            if usesPlayTools {
                 try PlayTools.installPluginInIPA(url)
             }
 
@@ -112,10 +115,11 @@ class PlayApp: BaseApp {
                     removeAlias()
                     createAlias()
 
-                    runAppExec() // Splitting to reduce complexity
+                    let waveform = usesPlayTools && settings.settings.shouldStartWriter(
+                        for: info.bundleIdentifier, version: info.bundleVersion)
+                    runAppExec(waveform: waveform)
                 }
             }
-            isStarting = false
         } catch {
             Log.shared.error(error)
         }
@@ -157,7 +161,27 @@ extension PlayApp {
         }
     }
 
-    func runAppExec() {
+    private func startWaveformSession(pid: pid_t) {
+        guard let script = Bundle.main.url(forResource: "DualSenseSession", withExtension: "zsh") else {
+            Log.shared.error("DualSense session helper missing")
+            return
+        }
+        let session = Process()
+        session.executableURL = URL(fileURLWithPath: "/bin/zsh")
+        session.arguments = ["-f", script.path, String(pid)]
+        session.terminationHandler = { process in
+            if process.terminationStatus != 0 {
+                Log.shared.error("DualSense session failed. Check PlayTools/EndfieldPCM/playback.log in Application Support.")
+            }
+        }
+        do {
+            try session.run()
+        } catch {
+            Log.shared.error(error)
+        }
+    }
+
+    func runAppExec(waveform: Bool) {
         let config = NSWorkspace.OpenConfiguration()
 
         // Prevent propagating debugging-related variables to child process
@@ -172,7 +196,13 @@ extension PlayApp {
             at: aliasURL,
             configuration: config,
             completionHandler: { runningApp, error in
-                guard error == nil else { return }
+                if let error = error {
+                    Log.shared.error(error)
+                    return
+                }
+                if waveform, let runningApp = runningApp {
+                    self.startWaveformSession(pid: runningApp.processIdentifier)
+                }
                 // Run a thread loop in the background to handle background tasks
                 Task(priority: .background) {
                     if let runningApp = runningApp {
