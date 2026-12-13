@@ -30,6 +30,7 @@ done > "$work/text-hashes"
 [[ $(sort -u "$work/text-hashes" | wc -l) -eq 1 ]]
 xcrun vtool -show-build "$framework/PlayTools" | grep 'platform MACCATALYST'
 strings "$framework/PlayTools" | grep -x hapticsEndfieldPCM
+Scripts/embed-swift-runtime.zsh "$contents/Frameworks"
 mkdir -p "$contents/Helpers"
 xcrun clang -arch arm64 -mmacosx-version-min=12.0 -O2 -Wall -Wextra -Werror \
     "$tools/Tools/DualSense/sender.c" -framework IOKit -framework CoreFoundation \
