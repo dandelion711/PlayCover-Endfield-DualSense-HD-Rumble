@@ -3,14 +3,33 @@ set -euo pipefail
 cd "${0:A:h}/.."
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-# Test the actual Codable declaration without touching the user's library.
-sed '/^class AppSettings {/,$d' PlayCover/Model/AppSettings.swift > "$tmp/main.swift"
+# Exercise the production model with an isolated settings directory.
+sed '/^extension NSScreen {/,$d' PlayCover/Model/AppSettings.swift > "$tmp/main.swift"
 cat >> "$tmp/main.swift" <<'SWIFT'
 extension NSScreen { static func hasNotch() -> Bool { false } }
 enum Shell { static func setMetalHUD(_ id: String, enabled: Bool) throws {} }
-struct Log { static let shared = Log(); func error(_ error: Error) { fatalError() } }
+struct Log {
+    static let shared = Log()
+    func error(_ error: Error) { fatalError() }
+    func log(_ message: String, isError: Bool = false) { fatalError(message) }
+}
+struct AppInfo { let bundleIdentifier: String }
+enum PlayTools {
+    static let playCoverContainer = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent()
+}
+
 
 let id = "com.gryphline.endfield.ios"
+let model = AppSettings(AppInfo(bundleIdentifier: id))
+var notifications = 0
+let subscription = model.objectWillChange.sink { notifications += 1 }
+for level: Float in [0, 0.5, 1, 1.4, 1.5] {
+    let before = notifications
+    model.settings.hapticsIntensity = level
+    precondition(notifications > before)
+    precondition(AppSettings(model.info).settings.hapticsIntensity == level)
+}
+print("Haptics intensity publishes and persists from 0% to 150%")
 let encoder = PropertyListEncoder()
 let decoder = PropertyListDecoder()
 func roundTrip(_ settings: AppSettingsData) throws -> AppSettingsData {

@@ -81,7 +81,7 @@ struct AppSettingsView: View {
                         Text("settings.tab.km")
                     }
                     .disabled(!(hasPlayTools ?? true))
-                ControllerHapticsView(settings: $viewModel.settings)
+                ControllerHapticsView(settings: viewModel.settings)
                     .tabItem { Text("settings.tab.haptics") }
                     .disabled(!(hasPlayTools ?? true))
                 GraphicsView(settings: $viewModel.settings)
@@ -220,7 +220,7 @@ private struct HapticsComponentRow: View {
 }
 
 private struct ControllerHapticsView: View {
-    @Binding var settings: AppSettings
+    @ObservedObject var settings: AppSettings
 
     var body: some View {
         ScrollView {
