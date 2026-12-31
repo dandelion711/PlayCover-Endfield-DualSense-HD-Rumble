@@ -33,7 +33,7 @@ strings "$framework/PlayTools" | grep -x hapticsEndfieldPCM
 Scripts/embed-swift-runtime.zsh "$contents/Frameworks"
 mkdir -p "$contents/Helpers"
 xcrun clang -arch arm64 -mmacosx-version-min=12.0 -O2 -Wall -Wextra -Werror \
-    "$tools/Tools/DualSense/sender.c" -framework IOKit -framework CoreFoundation \
+    "$tools/Tools/DualSense/sender.c" -framework IOKit -framework CoreAudio -framework CoreFoundation \
     -o "$contents/Helpers/EndfieldPCM"
 codesign --force --sign - "$contents/Helpers/EndfieldPCM"
 cp "$tools/Tools/DualSense/GameMode.awk" Scripts/DualSenseSession.zsh "$contents/Resources/"

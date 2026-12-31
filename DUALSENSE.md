@@ -4,13 +4,15 @@ Use **PlayCover DualSense.app** from your Applications folder. This preview uses
 
 ## Playing
 
-1. Pair a standard DualSense over Bluetooth. Launch **PlayCover DualSense**.
+1. Connect one standard DualSense with a USB data cable or pair it over Bluetooth. Launch **PlayCover DualSense**.
 2. In **Settings → Install**, leave **Always install PlayTools** enabled for new games and IPA updates. When prompted during installation, choose to include PlayTools. Games installed without PlayTools need it added before forwarding can work.
 3. Open a game's **Settings → Haptics**. Ordinary iOS vibration and UIKit feedback forwarding default to on. Enable **Proxy CoreHaptics to Controller** per game if needed. Quit and relaunch the game after changes. A game must actually emit supported events.
 4. For **Endfield iOS** (com.gryphline.endfield.ios), read the warning and opt in to **DualSense HD Rumble in Endfield**. This enables the proxy too. Existing enabled preferences carry over. Use the PlayCover library to start the game. Opening a game alias directly skips the session helper. No Terminal launcher or login item is needed.
-5. In controller mode the first effect can use ordinary rumble while capture starts. Later effects use resampled Wwise Motion data when available. Both grips receive the same source signal. The minimum pulse setting applies to ordinary rumble. Intensity also scales the waveform.
+5. In controller mode the first effect can use ordinary rumble while capture starts. Later effects use Wwise Motion data when available. Both grips receive the same source signal. The minimum pulse setting applies to ordinary rumble. Intensity also scales the waveform.
 
-For smooth playback keep Endfield in macOS full screen and in front. Check the Game Mode log after testing. If Bluetooth writes repeatedly exceed the 21.33 ms block duration, some effects can lose detail. The writer allows up to 6 ms of extra buffering at the start of a burst to absorb timing variation. The first block may take longer to dispatch under load.
+The helper detects the transport on connection. For USB, check playback.log for “USB 48000 Hz Float32 channels 3+4”. The helper needs the Sony four-channel USB output at 48 kHz. It keeps the Mac’s default audio output unchanged. On an idle controller it requests a 128-frame buffer and restores the previous size on normal exit. The log counts active source blocks, callback gaps after active samples, expired blocks and full queues. If the output is unavailable, ordinary feedback remains available. Relaunch after changing connections.
+
+For Bluetooth playback keep Endfield in macOS full screen and in front. Check the Game Mode log after testing. If Bluetooth writes repeatedly exceed the 21.33 ms block duration, some effects can lose detail. The writer allows up to 6 ms of extra buffering at the start of a burst to absorb timing variation. The first block may take longer to dispatch under load.
 
 When the sole controller is an unassigned DualSense, the Endfield adapter assigns it Player 1 in controller mode. It leaves existing player assignments alone. Connect one standard DualSense for this preview.
 
@@ -22,7 +24,7 @@ A Unity worker has crashed during game shutdown in local tests. The cause remain
 
 ## Component checks
 
-At startup and before launching a game, the DualSense build checks the installed PlayTools framework, AKInterface, the bundled Swift compatibility library and the Bluetooth helper. The Haptics tab shows three status icons. A green check confirms the component passed its file checks. It does not verify a connected controller, account compatibility, or physical playback. If a helper check fails, waveform launch is skipped without an alert.
+At startup and before launching a game, the DualSense build checks the installed PlayTools framework, AKInterface, the bundled Swift compatibility library and the DualSense helper. The Haptics tab shows three status icons. A green check confirms the component passed its file checks. It does not verify a connected controller, account compatibility, or physical playback. If a helper check fails, waveform launch is skipped without an alert.
 
 The Swift compatibility library travels in PlayTools.framework/Versions/A/Frameworks and is reachable through the framework’s existing loader path. A missing installed copy can be repaired from the launcher. For long home paths the helper creates a short, private alias to the game cache. PlayTools checks that the alias identifies the same socket owned by the current user. The helper removes the alias on normal exit.
 
