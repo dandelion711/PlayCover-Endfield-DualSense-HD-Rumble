@@ -166,6 +166,9 @@ extension PlayApp {
         let session = Process()
         session.executableURL = URL(fileURLWithPath: "/bin/zsh")
         session.arguments = ["-f", script.path, String(pid)]
+        if #available(macOS 14.2, *), settings.settings.dualsenseHD && settings.settings.hdAudio {
+            session.arguments?.append("--audio")
+        }
         // PlayTools keeps native feedback when the helper cannot connect.
         try? session.run()
     }

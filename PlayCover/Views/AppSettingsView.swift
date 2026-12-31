@@ -365,6 +365,10 @@ private struct DualsenseHDSettings: View {
         Toggle("Dualsense HD", isOn: $settings.settings.dualsenseHD)
         Text("settings.hd.help").font(.caption).foregroundColor(.secondary)
         if settings.settings.dualsenseHD {
+            if #available(macOS 14.2, *) {
+                Toggle("settings.hd.audio", isOn: $settings.settings.hdAudio)
+                Text("settings.hd.audio.help").font(.caption).foregroundColor(.secondary)
+            }
             HStack {
                 Text("settings.hd.strength")
                 Spacer()

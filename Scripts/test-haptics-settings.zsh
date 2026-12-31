@@ -37,15 +37,16 @@ func roundTrip(_ settings: AppSettingsData) throws -> AppSettingsData {
 }
 var settings = try decoder.decode(AppSettingsData.self, from: encoder.encode(["bundleIdentifier": id]))
 precondition(settings.hapticsEnabled && !settings.hapticsCoreHapticsProxy && !settings.waveformEnabled)
-precondition(!settings.dualsenseHD && settings.hdStrength == 1 && settings.hdOverrides.isEmpty)
+precondition(!settings.dualsenseHD && !settings.hdAudio && settings.hdStrength == 1 && settings.hdOverrides.isEmpty)
 precondition(settings.hdTags == ["attack", "impact", "skill", "explosion"])
 settings.dualsenseHD = true
+settings.hdAudio = true
 settings.hdTags = ["footstep"]
 settings.hdOverrides = ["319": "footstep", "25": "ignore"]
 settings.hdStrength = 0.65
 settings = try roundTrip(settings)
 precondition(!settings.shouldStartWriter(for: id))
-precondition(settings.dualsenseHD && settings.hdStrength == 0.65 && settings.hdTags == ["footstep"])
+precondition(settings.dualsenseHD && settings.hdAudio && settings.hdStrength == 0.65 && settings.hdTags == ["footstep"])
 precondition(settings.hdOverrides == ["319": "footstep", "25": "ignore"])
 let recent = HDRecentEvent.parse("""
 123 EF-HD id=1 name=- tag=ignore

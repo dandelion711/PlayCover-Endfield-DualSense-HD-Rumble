@@ -64,6 +64,7 @@ struct AppSettingsData: Codable {
     var hapticsEndfieldPunch = false
     var hapticsEndfieldProbe = false
     var dualsenseHD = false
+    var hdAudio = false
     var hdTags = ["attack", "impact", "skill", "explosion"]
     var hdOverrides: [String: String] = [:]
     var hdStrength: Float = 1
@@ -134,6 +135,7 @@ struct AppSettingsData: Codable {
         hapticsEndfieldPunch = try container.decodeIfPresent(Bool.self, forKey: .hapticsEndfieldPunch) ?? false
         hapticsEndfieldProbe = try container.decodeIfPresent(Bool.self, forKey: .hapticsEndfieldProbe) ?? false
         dualsenseHD = (try? container.decode(Bool.self, forKey: .dualsenseHD)) ?? false
+        hdAudio = (try? container.decode(Bool.self, forKey: .hdAudio)) ?? false
         hdTags = (try? container.decode([String].self, forKey: .hdTags)) ?? hdTags
         hdOverrides = (try? container.decode([String: String].self, forKey: .hdOverrides)) ?? [:]
         hdStrength = (try? container.decode(Float.self, forKey: .hdStrength)) ?? 1

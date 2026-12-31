@@ -43,6 +43,10 @@ Automatic matching uses the event name when available. For unnamed character sou
 
 **Assign event IDs** lets you select a recent character event or enter its decimal ID. Choose an enabled category for a custom effect or **Ignore** to suppress that ID. **Automatic** removes the assignment. IDs and any returned labels are kept in the local haptics log for the recent-event picker. Speaker audio is never recorded.
 
+On macOS 14.2 or later, **Use Endfield audio for texture** replaces generated pulses with a filtered version of the game's bass during matched actions. macOS may request system audio recording access. The helper selects only the launched Endfield process, leaves its playback unmuted and does not save audio. The tap runs for the session. The sample processor reads only while a selected action opens a short window. Any music, dialogue or ambient sounds playing at the same time can contribute. The game’s own strong vibration takes priority.
+
+If you hear game audio but only feel ordinary Motion, check playback.log after closing the game. A positive HD audio mixed count indicates that filtered samples were mixed in software. Zero callbacks or an unavailable status indicates a problem with the tap or permission. Switch off the audio option and relaunch to return to procedural effects.
+
 ## Building and checking
 
 Follow the [paired checkout instructions](README.md#build-and-install). The two repositories contain separate licenses and Swift package resolution files. The local build used Xcode 27.2 and Carthage 0.40.0. Install Xcode and Carthage, select the full Xcode toolchain, and allow Swift package downloads on the first build. From the parent directory containing both checkouts run

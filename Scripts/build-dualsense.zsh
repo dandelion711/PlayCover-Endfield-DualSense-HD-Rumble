@@ -32,8 +32,10 @@ xcrun vtool -show-build "$framework/PlayTools" | grep 'platform MACCATALYST'
 strings "$framework/PlayTools" | grep -x hapticsEndfieldPCM
 Scripts/embed-swift-runtime.zsh "$contents/Frameworks"
 mkdir -p "$contents/Helpers"
-xcrun clang -arch arm64 -mmacosx-version-min=12.0 -O2 -Wall -Wextra -Werror \
-    "$tools/Tools/DualSense/sender.c" -framework IOKit -framework CoreAudio -framework CoreFoundation \
+plutil -replace NSAudioCaptureUsageDescription -string 'Dualsense HD uses Endfield audio during selected actions to drive controller vibration.' "$contents/Info.plist"
+xcrun clang -arch arm64 -mmacosx-version-min=12.0 -O2 -Wall -Wextra -Werror -DMOTION_AUDIO -fobjc-arc \
+    "$tools/Tools/DualSense/sender.c" "$tools/Tools/DualSense/texture.m" -framework AppKit \
+    -framework IOKit -framework CoreAudio -framework CoreFoundation \
     -o "$contents/Helpers/EndfieldPCM"
 codesign --force --sign - "$contents/Helpers/EndfieldPCM"
 cp "$tools/Tools/DualSense/GameMode.awk" Scripts/DualSenseSession.zsh "$contents/Resources/"

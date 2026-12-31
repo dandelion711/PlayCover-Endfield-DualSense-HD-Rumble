@@ -175,6 +175,8 @@
 "settings.haptics.waveform" = "Endfield waveform haptics";
 "settings.hd.help" = "Adds effects during gaps in Endfield’s vibration. Unnamed character sounds follow the current attack, breaking attack, skill or dodge. Other sounds need a matching name or an optional assignment.";
 "settings.hd.strength" = "Added effect strength";
+"settings.hd.audio" = "Use Endfield audio for texture";
+"settings.hd.audio.help" = "Uses the bass in Endfield’s mix during selected actions instead of generated pulses. Overlapping music and voices can contribute. Requires macOS system audio access. Audio stays in memory.";
 "settings.hd.attack" = "Attacks";
 "settings.hd.impact" = "Impacts";
 "settings.hd.skill" = "Skills";

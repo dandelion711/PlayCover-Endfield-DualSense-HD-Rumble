@@ -18,7 +18,9 @@ integer lockfd
 zsystem flock -t 2 -f lockfd "$support/session.lock" || exit 0
 kill -0 "$game" 2>/dev/null || exit 0
 [[ -x "$writer" && -r "$resources/GameMode.awk" ]] || exit 1
-"$writer" --serve "$cache/ef-pcm" 2>"$support/playback.log" &
+args=(--serve "$cache/ef-pcm")
+if [[ ${2:-} == --audio ]]; then args+=("$game"); fi
+"$writer" "${args[@]}" 2>"$support/playback.log" &
 child=$!
 watcher=0
 cleanup() {
