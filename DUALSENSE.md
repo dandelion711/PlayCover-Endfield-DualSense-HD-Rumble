@@ -7,7 +7,7 @@ Use **PlayCover DualSense.app** from your Applications folder. This preview uses
 1. Connect one standard DualSense with a USB data cable or pair it over Bluetooth. Launch **PlayCover DualSense**.
 2. In **Settings → Install**, leave **Always install PlayTools** enabled for new games and IPA updates. When prompted during installation, choose to include PlayTools. Games installed without PlayTools need it added before forwarding can work.
 3. Open a game's **Settings → Haptics**. Ordinary iOS vibration and UIKit feedback forwarding default to on. Enable **Proxy CoreHaptics to Controller** per game if needed. Quit and relaunch the game after changes. A game must actually emit supported events.
-4. For **Endfield iOS** (com.gryphline.endfield.ios), read the warning and opt in to **DualSense HD Rumble in Endfield**. This enables the proxy too. Existing enabled preferences carry over. Use the PlayCover library to start the game. Opening a game alias directly skips the session helper. No Terminal launcher or login item is needed.
+4. For **Endfield iOS** (com.gryphline.endfield.ios), read the warning and opt in to **Endfield waveform haptics**. This enables the proxy too. Existing enabled preferences carry over. Use the PlayCover library to start the game. Opening a game alias directly skips the session helper. No Terminal launcher or login item is needed.
 5. In controller mode the first effect can use ordinary rumble while capture starts. Later effects use Wwise Motion data when available. Both grips receive the same source signal. The minimum pulse setting applies to ordinary rumble. Intensity also scales the waveform.
 
 The helper detects the transport on connection. For USB, check playback.log for “USB 48000 Hz Float32 channels 3+4”. The helper needs the Sony four-channel USB output at 48 kHz. It keeps the Mac’s default audio output unchanged. On an idle controller it requests a 128-frame buffer and restores the previous size on normal exit. The log counts active source blocks, callback gaps after active samples, expired blocks and full queues. If the output is unavailable, ordinary feedback remains available. When switching between USB and Bluetooth, keep the same controller connected through one transport at a time. Wait a moment after macOS detects it and return to controller input. PlayTools waits for the game to finish switching, then opens a fresh output and retries if the controller engine disappears. Check for “PCM client connected” in playback.log for Bluetooth or the USB line above for wired playback. If the route still fails, relaunch Endfield from the library.
@@ -34,6 +34,12 @@ The Swift compatibility library travels in PlayTools.framework/Versions/A/Framew
 - `game-mode.log` records observed Game Mode transitions. Waiting or missing telemetry means unknown. The helper does not force Game Mode on.
 - To stop waveform output, turn it off in Haptics and relaunch. The proxy has its own switch. Turn off **Forward Haptics to Controller** to disable the complete haptics integration for that game.
 - Quit games and the custom app before returning to stock PlayCover. Opening stock restores its shared framework and can remove custom preferences on the next settings write. To return to the preview, quit stock, open this build and check Haptics. No game reinstall is needed for an existing PlayTools-linked installation.
+
+## Dualsense HD
+
+Enable **Dualsense HD** under Endfield waveform haptics to add short synthesized effects during gaps in Motion on Endfield 1.7.2 build 0. Choose categories, adjust the added effect strength, then relaunch the game. Master intensity applies to both the game and added effects. The first native cue starts capture. The game’s own Motion samples take priority. Turning off Dualsense HD leaves waveform playback available.
+
+**Assign event IDs** lets you select a recent character event or enter its decimal ID. Choose an enabled category for a custom effect or **Ignore** to suppress that ID. **Automatic** removes the assignment. Event names may be unavailable in release builds. IDs and any returned labels are kept in the local haptics log for the recent-event picker. Speaker audio is never recorded.
 
 ## Building and checking
 

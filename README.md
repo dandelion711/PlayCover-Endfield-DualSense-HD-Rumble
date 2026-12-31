@@ -47,7 +47,7 @@ Quit stock PlayCover and any running games. Back up your game settings, then mov
 
 1. Connect one DualSense with a USB data cable or over Bluetooth. Open **PlayCover DualSense**.
 2. In **Settings → Install**, keep **Always install PlayTools** enabled. Endfield must have PlayTools installed.
-3. Open **Endfield → Settings → Haptics**. Enable **Forward Haptics to Controller** and **DualSense HD Rumble in Endfield**. The required Core Haptics proxy turns on with waveform playback.
+3. Open **Endfield → Settings → Haptics**. Enable **Forward Haptics to Controller** and **Endfield waveform haptics**. The required Core Haptics proxy turns on with waveform playback. For additional character effects, see [Dualsense HD](DUALSENSE.md#dualsense-hd).
 4. Launch Endfield from the **PlayCover App Library** so the DualSense helper starts. Switch to controller mode, enable vibration in the game and try several impacts. The first cue can use ordinary rumble while capture starts.
 
 ## No rumble or muffled feedback?

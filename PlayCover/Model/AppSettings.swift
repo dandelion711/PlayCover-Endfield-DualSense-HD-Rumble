@@ -63,6 +63,10 @@ struct AppSettingsData: Codable {
     var hapticsEndfieldPCM = false
     var hapticsEndfieldPunch = false
     var hapticsEndfieldProbe = false
+    var dualsenseHD = false
+    var hdTags = ["attack", "impact", "skill", "explosion"]
+    var hdOverrides: [String: String] = [:]
+    var hdStrength: Float = 1
 
     var waveformEnabled: Bool {
         get { hapticsCoreHapticsProxy && hapticsEndfieldMotion && hapticsEndfieldPCM }
@@ -129,6 +133,32 @@ struct AppSettingsData: Codable {
         hapticsEndfieldPCM = try container.decodeIfPresent(Bool.self, forKey: .hapticsEndfieldPCM) ?? false
         hapticsEndfieldPunch = try container.decodeIfPresent(Bool.self, forKey: .hapticsEndfieldPunch) ?? false
         hapticsEndfieldProbe = try container.decodeIfPresent(Bool.self, forKey: .hapticsEndfieldProbe) ?? false
+        dualsenseHD = (try? container.decode(Bool.self, forKey: .dualsenseHD)) ?? false
+        hdTags = (try? container.decode([String].self, forKey: .hdTags)) ?? hdTags
+        hdOverrides = (try? container.decode([String: String].self, forKey: .hdOverrides)) ?? [:]
+        hdStrength = (try? container.decode(Float.self, forKey: .hdStrength)) ?? 1
+    }
+}
+
+enum HDCategory: String, CaseIterable {
+    case attack, impact, skill, explosion, dodge, footstep, interaction
+}
+
+struct HDRecentEvent: Identifiable {
+    let id: String
+    let name: String
+
+    static func parse(_ log: String) -> [Self] {
+        var seen = Set<String>()
+        return log.split(separator: "\n").reversed().compactMap { line in
+            guard let marker = line.range(of: " EF-HD id=") else { return nil }
+            let fields = line[marker.upperBound...].split(separator: " ")
+            guard fields.count == 3, let number = UInt32(fields[0]), number > 0,
+                  fields[1].hasPrefix("name="), fields[2].hasPrefix("tag="),
+                  seen.insert(String(number)).inserted else { return nil }
+            let name = String(fields[1].dropFirst(5))
+            return Self(id: String(number), name: name == "-" ? "" : name)
+        }
     }
 }
 

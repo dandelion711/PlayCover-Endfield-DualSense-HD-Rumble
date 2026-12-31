@@ -270,6 +270,9 @@ private struct ControllerHapticsView: View {
                             .disabled(!settings.settings.hapticsEnabled)
                             .disabled(!PlayTools.components.ready)
                         Text("settings.haptics.waveform.help").font(.caption).foregroundColor(.secondary)
+                        DualsenseHDSettings(settings: settings)
+                            .disabled(!settings.settings.shouldStartWriter(for: settings.info.bundleIdentifier)
+                                      || !PlayTools.components.ready)
                     } else {
                         Text("settings.haptics.unsupported").font(.caption).foregroundColor(.secondary)
                     }
@@ -286,6 +289,98 @@ private struct ControllerHapticsView: View {
             get: { Double(settings.settings.hapticsMinPulseMs) },
             set: { settings.settings.hapticsMinPulseMs = Int($0.rounded()) }
         )
+    }
+}
+
+private struct DualsenseHDSettings: View {
+    @ObservedObject var settings: AppSettings
+    @State private var recent: [HDRecentEvent] = []
+    @State private var eventID = ""
+    @State private var expanded = false
+
+    private func toggle(_ key: String) -> Binding<Bool> {
+        Binding(get: { settings.settings.hdTags.contains(key) }, set: { enabled in
+            var tags = settings.settings.hdTags.filter { $0 != key }
+            if enabled { tags.append(key) }
+            settings.settings.hdTags = tags
+        })
+    }
+
+    private func refresh() {
+        let file = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Containers/\(AppSettingsData.endfieldID)/Data/Library/Caches/pc_haptics.log")
+        recent = HDRecentEvent.parse((try? String(contentsOf: file, encoding: .utf8)) ?? "")
+    }
+
+    private var selectedID: String? {
+        guard let value = UInt32(eventID), value > 0 else { return nil }
+        return String(value)
+    }
+
+    private func assignment(_ key: String) -> Binding<String> {
+        Binding(get: { settings.settings.hdOverrides[key] ?? "auto" }, set: { tag in
+            settings.settings.hdOverrides[key] = tag == "auto" ? nil : tag
+        })
+    }
+
+    private var eventPicker: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("settings.hd.assign.help").font(.caption).foregroundColor(.secondary)
+            HStack {
+                Menu("settings.hd.recent") {
+                    ForEach(recent) { event in
+                        Button(event.name.isEmpty ? event.id : "\(event.name) · \(event.id)") {
+                            eventID = event.id
+                        }
+                    }
+                }
+                .disabled(recent.isEmpty)
+                Button(action: refresh) { Image(systemName: "arrow.clockwise") }
+                    .accessibilityLabel(Text("settings.hd.refresh"))
+                TextField("settings.hd.id", text: $eventID).frame(width: 115)
+                Picker("settings.hd.assign", selection: assignment(selectedID ?? "")) {
+                    Text("settings.hd.auto").tag("auto")
+                    Text("settings.hd.ignore").tag("ignore")
+                    ForEach(HDCategory.allCases, id: \.self) { tag in
+                        Text(LocalizedStringKey("settings.hd.\(tag.rawValue)")).tag(tag.rawValue)
+                    }
+                }
+                .labelsHidden()
+                .frame(width: 120)
+                .disabled(selectedID == nil)
+            }
+            ForEach(settings.settings.hdOverrides.keys.sorted(), id: \.self) { key in
+                HStack {
+                    Button(key) { eventID = key }.buttonStyle(.link)
+                    Text(LocalizedStringKey("settings.hd.\(settings.settings.hdOverrides[key] ?? "auto")"))
+                    Spacer()
+                    Button("settings.hd.remove") { settings.settings.hdOverrides[key] = nil }
+                }
+            }
+        }
+        .onAppear(perform: refresh)
+    }
+
+    var body: some View {
+        Toggle("Dualsense HD", isOn: $settings.settings.dualsenseHD)
+        Text("settings.hd.help").font(.caption).foregroundColor(.secondary)
+        if settings.settings.dualsenseHD {
+            HStack {
+                Text("settings.hd.strength")
+                Spacer()
+                Text("\(Int(settings.settings.hdStrength * 100 + 0.5))%").monospacedDigit()
+                Slider(value: $settings.settings.hdStrength, in: 0...1.5, step: 0.05) { Text("settings.hd.strength") }
+                    .labelsHidden().frame(width: 180)
+            }
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 125), alignment: .leading)], spacing: 8) {
+                ForEach(HDCategory.allCases, id: \.self) { tag in
+                    Toggle(LocalizedStringKey("settings.hd.\(tag.rawValue)"), isOn: toggle(tag.rawValue))
+                }
+            }
+            DisclosureGroup("settings.hd.assign", isExpanded: $expanded) {
+                eventPicker.padding(.top, 6)
+            }
+        }
     }
 }
 

@@ -37,6 +37,25 @@ func roundTrip(_ settings: AppSettingsData) throws -> AppSettingsData {
 }
 var settings = try decoder.decode(AppSettingsData.self, from: encoder.encode(["bundleIdentifier": id]))
 precondition(settings.hapticsEnabled && !settings.hapticsCoreHapticsProxy && !settings.waveformEnabled)
+precondition(!settings.dualsenseHD && settings.hdStrength == 1 && settings.hdOverrides.isEmpty)
+precondition(settings.hdTags == ["attack", "impact", "skill", "explosion"])
+settings.dualsenseHD = true
+settings.hdTags = ["footstep"]
+settings.hdOverrides = ["319": "footstep", "25": "ignore"]
+settings.hdStrength = 0.65
+settings = try roundTrip(settings)
+precondition(!settings.shouldStartWriter(for: id))
+precondition(settings.dualsenseHD && settings.hdStrength == 0.65 && settings.hdTags == ["footstep"])
+precondition(settings.hdOverrides == ["319": "footstep", "25": "ignore"])
+let recent = HDRecentEvent.parse("""
+123 EF-HD id=1 name=- tag=ignore
+124 EF-HD id=0 name=bogus tag=attack
+125 EF-HD id=2 name=Play_Hit tag=impact
+126 EF-HD id=1 name=- tag=ignore
+127 EF-EVENT new=123
+""")
+precondition(recent.map(\.id) == ["1", "2"] && recent.map(\.name) == ["", "Play_Hit"])
+print("Dualsense HD defaults, categories, overrides and recent event picker passed")
 settings.waveformEnabled = true
 settings = try roundTrip(settings)
 precondition(settings.shouldStartWriter(for: id))
