@@ -173,7 +173,7 @@
 "settings.haptics.verified" = "Verified";
 "settings.haptics.unverified" = "Unavailable";
 "settings.haptics.waveform" = "Endfield waveform haptics";
-"settings.hd.help" = "Adds effects for selected character sounds during gaps in Endfield’s vibration. Requires waveform haptics. Unnamed sounds need an event ID assignment.";
+"settings.hd.help" = "Adds effects during gaps in Endfield’s vibration. Unnamed character sounds follow the current attack, breaking attack, skill or dodge. Other sounds need a matching name or an optional assignment.";
 "settings.hd.strength" = "Added effect strength";
 "settings.hd.attack" = "Attacks";
 "settings.hd.impact" = "Impacts";
@@ -183,7 +183,7 @@
 "settings.hd.footstep" = "Footsteps";
 "settings.hd.interaction" = "Interactions";
 "settings.hd.assign" = "Assign event IDs";
-"settings.hd.assign.help" = "Choose a recent event or enter its decimal ID. Select an enabled category to assign its effect. Automatic uses the event name. Ignore always skips this event.";
+"settings.hd.assign.help" = "Choose a recent event or enter its decimal ID. Select an enabled category to assign its effect. Automatic uses the name or current action. Ignore always skips this event.";
 "settings.hd.recent" = "Recent events";
 "settings.hd.refresh" = "Refresh recent events";
 "settings.hd.id" = "Event ID";

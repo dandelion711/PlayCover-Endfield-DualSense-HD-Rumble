@@ -39,7 +39,9 @@ The Swift compatibility library travels in PlayTools.framework/Versions/A/Framew
 
 Enable **Dualsense HD** under Endfield waveform haptics to add short synthesized effects during gaps in Motion on Endfield 1.7.2 build 0. Choose categories, adjust the added effect strength, then relaunch the game. Master intensity applies to both the game and added effects. The first native cue starts capture. The game’s own Motion samples take priority. Turning off Dualsense HD leaves waveform playback available.
 
-**Assign event IDs** lets you select a recent character event or enter its decimal ID. Choose an enabled category for a custom effect or **Ignore** to suppress that ID. **Automatic** removes the assignment. Event names may be unavailable in release builds. IDs and any returned labels are kept in the local haptics log for the recent-event picker. Speaker audio is never recorded.
+Automatic matching uses the event name when available. For unnamed character sounds the active action provides context. Attacks use the attack effect, breaking attacks use impact, and normal skills, combos and ultimates use the skill effect. Dodges are optional. The first eligible sound during each cast can trigger an effect. A sound coinciding with a cast may belong to another action. Explosions, footsteps and interactions require names or explicit assignments.
+
+**Assign event IDs** lets you select a recent character event or enter its decimal ID. Choose an enabled category for a custom effect or **Ignore** to suppress that ID. **Automatic** removes the assignment. IDs and any returned labels are kept in the local haptics log for the recent-event picker. Speaker audio is never recorded.
 
 ## Building and checking
 
