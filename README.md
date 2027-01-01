@@ -2,24 +2,23 @@
 
 Play **Arknights: Endfield** on an Apple Silicon Mac with **PS5 DualSense USB and Bluetooth haptics**. This unofficial PlayCover fork restores the iOS game's Wwise Motion feedback in controller mode. It sends the vibration waveform to both grips, preserving changes in texture and intensity through an impact.
 
-**The linked beta is Bluetooth-only. Build both current checkouts for USB support.**
+**[Download the 2.0 Apple Silicon app](https://github.com/dandelion711/PlayCover-Endfield-DualSense-HD-Rumble/releases/download/v2.0.0/PlayCover-DualSense-arm64.zip)** · [Release notes, source and checksums](https://github.com/dandelion711/PlayCover-Endfield-DualSense-HD-Rumble/releases/tag/v2.0.0)
 
-**[Download the Apple Silicon app](https://github.com/dandelion711/PlayCover-Endfield-DualSense-HD-Rumble/releases/download/v1.0.0-beta.1/PlayCover-DualSense-arm64.zip)** · [Beta release and checksums](https://github.com/dandelion711/PlayCover-Endfield-DualSense-HD-Rumble/releases/tag/v1.0.0-beta.1)
-
-Quit stock PlayCover and running games, back up settings, extract the ZIP and move **PlayCover DualSense.app** into Applications. This beta is ad hoc signed and unnotarized. macOS may block opening it. The app includes PlayTools and the Bluetooth helper. [Enable haptics](#enable-haptics) after installation.
+Quit stock PlayCover and running games, back up settings, extract the ZIP and move **PlayCover DualSense.app** into Applications. The release is ad hoc signed and unnotarized. It includes PlayTools and the USB and Bluetooth helper. [Enable haptics](#enable-haptics) after installation.
 
 **[Build and install](#build-and-install)** · [Fix missing rumble](#no-rumble-or-muffled-feedback) · [Test results](VERIFICATION.md) · [PlayTools source](https://github.com/dandelion711/PlayTools-Endfield-DualSense-HD-Rumble)
 
-**明日方舟：终末地** · Apple 芯片 Mac 上的 DualSense 蓝牙高清震动支持。仅测试过 iOS 版 1.7.2。请从 PlayCover 游戏库启动游戏。
+**明日方舟：终末地** · Apple 芯片 Mac 上的 DualSense USB 和蓝牙高清震动支持。仅测试过 iOS 版 1.7.2。请从 PlayCover 游戏库启动游戏。
 
 ## Check compatibility first
 
 | Component | Tested configuration |
 | --- | --- |
 | Game | Arknights: Endfield iOS (tested on 1.7.2), `com.gryphline.endfield.ios` |
-| Controller | One standard Sony DualSense over USB (pulse test) or Bluetooth (gameplay) |
+| Controller | One standard Sony DualSense over USB or Bluetooth, both tested in gameplay |
 | Mac | Apple Silicon, PlayCover 3.1.0 with the paired PlayTools fork |
-| Feedback | Wwise Motion, 48 kHz mono on USB or 3 kHz over Bluetooth, duplicated to both grips |
+| Feedback | Wwise Motion at 48 kHz on USB or 3 kHz on Bluetooth, duplicated to both grips |
+| Dualsense HD | Optional character effects and audio texture in Endfield 1.7.2 build 0. Audio texture requires macOS 14.2 or later. |
 | Distribution | Apple Silicon ZIP or paired source archive. |
 
 **The adapter is experimental and opt-in.** It calls the game's Wwise audio methods through Unity. There is a risk of account action or instability. A Unity worker has occasionally crashed while quitting. Every version of the listed bundle can opt in. PlayTools checks for required audio methods at launch. Game updates can still break playback. No game files are included.
@@ -32,8 +31,8 @@ Use a new folder on your Mac. Install full Xcode and Carthage first. The tested 
 
 ```sh
 mkdir EndfieldHD && cd EndfieldHD
-git clone https://github.com/dandelion711/PlayCover-Endfield-DualSense-HD-Rumble.git PlayCover
-git clone https://github.com/dandelion711/PlayTools-Endfield-DualSense-HD-Rumble.git PlayTools
+git clone --branch v2.0.0 https://github.com/dandelion711/PlayCover-Endfield-DualSense-HD-Rumble.git PlayCover
+git clone --branch v2.0.0 https://github.com/dandelion711/PlayTools-Endfield-DualSense-HD-Rumble.git PlayTools
 PlayCover/Scripts/build-dualsense.zsh
 cd dist
 shasum -a 256 -c PlayCover-DualSense-arm64.zip.sha256

@@ -1,4 +1,6 @@
-# PlayCover DualSense 3.1.0 · Apple Silicon preview
+# PlayCover DualSense 2.0 · Apple Silicon release
+
+The fork release is 2.0. The app bundle retains its upstream PlayCover 3.1.0 version.
 
 Use **PlayCover DualSense.app** from your Applications folder. This preview uses the same game library, preferences and shared PlayTools path as PlayCover. Quit the stock app first. Keep the two apps in separate locations. The custom build uses manual app updates so an upstream launcher update cannot silently replace the bundled integration.
 

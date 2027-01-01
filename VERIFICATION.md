@@ -1,6 +1,17 @@
 # Endfield DualSense verification
 
-These gameplay results describe the earlier local build. The beta adds version-independent eligibility and long-path support. Gameplay on other versions remains unverified.
+## Release 2.0
+
+Tested Endfield iOS 1.7.2 build 0 on Apple Silicon with a standard DualSense. The release ZIP contains the same app bundle used in the gameplay session. The archive checksum, nested app signature, bundled component installation and helper startup and cleanup checks passed.
+
+- **USB.** The first long segment received 214,891 blocks with zero socket backpressure, queue overflow or expired blocks. The callback recorded 28 gaps after active samples. It skipped 212,817 idle blocks and filled those periods with silence.
+- **Bluetooth.** In the final segment the helper submitted 5,824 active reports without an active drop. The first completed block reached its HID write in 5.20 ms on average across 214 starts, with an 11.21 ms maximum. This measures host dispatch.
+- **Audio texture.** The helper logged 7,001 blocks mixed above its reporting threshold across the session. The tester confirmed a felt improvement over standard waveform feedback.
+- **Menu latency.** The tester confirmed the USB change felt better. Two taps matched by packet number reached the Core Audio callback about 4.8 ms after their capture block timestamps. The game supplied the first Motion samples about 224 ms and 488 ms after the sampled press for these two taps. The timing probe did not establish end-to-end physical response or identify which in-game step accounted for the earlier delay.
+
+## Earlier Bluetooth beta
+
+These gameplay results describe the local build leading up to the Bluetooth beta.
 
 13 December 2026 · PlayCover 3.1.0 · Endfield iOS 1.7.2 · Apple Silicon
 
